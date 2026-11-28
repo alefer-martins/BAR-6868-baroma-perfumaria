@@ -355,3 +355,49 @@ a.filtro { display: inline-flex; align-items: center; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+
+/* Tela de abertura (loader)
+   Favicon no centro, anel fino girando e saída em fade.
+   O JS adiciona .loader--saindo quando o catálogo está pronto. Se o JS falhar,
+   a animação loader-seguranca esconde a tela sozinha depois de 6s. */
+.loader {
+  position: fixed; inset: 0; z-index: 100;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px;
+  background: var(--fundo);
+  animation: loader-seguranca .5s ease 6s forwards;
+}
+.loader__marca { position: relative; width: 120px; height: 120px; display: grid; place-items: center; }
+.loader__anel { position: absolute; inset: 0; width: 100%; height: 100%; animation: loader-giro 1.6s linear infinite; }
+.loader__anel circle { fill: none; stroke-width: 1.2; }
+.loader__trilha { stroke: var(--linha); }
+.loader__arco {
+  stroke: var(--texto); stroke-linecap: round;
+  stroke-dasharray: 90 262; /* ~1/4 do perímetro (2·π·56 ≈ 352) */
+}
+.loader__icone {
+  width: 64px; height: 64px;
+  animation: loader-respira 2.4s ease-in-out infinite, loader-entra .7s cubic-bezier(.2,.7,.2,1) both;
+}
+.loader__nome {
+  margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .42em; text-transform: uppercase; color: var(--texto);
+  padding-left: .42em; /* compensa o espaçamento da última letra para centralizar */
+  animation: loader-entra .9s .15s cubic-bezier(.2,.7,.2,1) both;
+}
+.loader__nome span { font-weight: 300; color: var(--texto-2); }
+
+.loader--saindo { animation: loader-sai .6s cubic-bezier(.4,0,.2,1) forwards; }
+.loader--saindo .loader__marca { animation: loader-amplia .6s cubic-bezier(.4,0,.2,1) forwards; }
+
+@keyframes loader-giro { to { transform: rotate(360deg); } }
+@keyframes loader-respira { 0%, 100% { transform: scale(1); } 50% { transform: scale(.94); } }
+@keyframes loader-entra { from { opacity: 0; transform: translateY(6px); } }
+@keyframes loader-amplia { to { transform: scale(1.12); } }
+@keyframes loader-sai { to { opacity: 0; visibility: hidden; } }
+@keyframes loader-seguranca { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Sem giro nem respiração: só o anel parado e a saída em fade (o reset geral zera as animações,
+     então a segurança e a saída são reativadas aqui com duração mínima). */
+  .loader { animation: loader-seguranca .01s linear 6s forwards !important; }
+  .loader--saindo { animation: loader-sai .2s linear forwards !important; }
+}

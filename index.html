@@ -24,6 +24,20 @@
 </head>
 <body>
 
+<!-- Tela de abertura. Some quando o catálogo e as fontes estão prontos (app.js, sairDoLoader).
+     Se o JS falhar, o CSS esconde sozinho depois de alguns segundos. -->
+<div class="loader" id="loader" role="status" aria-label="Carregando o catálogo">
+  <div class="loader__marca">
+    <svg class="loader__anel" viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="loader__trilha" cx="60" cy="60" r="56"/>
+      <circle class="loader__arco" cx="60" cy="60" r="56"/>
+    </svg>
+    <img src="branding/favicon.png" class="loader__icone logo-claro" alt="" width="100" height="100">
+    <img src="branding/favicon-dark.png" class="loader__icone logo-escuro" alt="" width="100" height="100">
+  </div>
+  <p class="loader__nome">Baroma <span>Perfumaria</span></p>
+</div>
+
 <header class="topo" id="topo">
   <div class="container topo__linha">
     <a href="#/" class="topo__logo" aria-label="Baroma Perfumaria, início">

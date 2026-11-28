@@ -40,6 +40,7 @@ Cada categoria tem um link próprio, que dá para mandar pelo WhatsApp ou coloca
 
 | Seção | Tela | HTML | CSS (comentário-guia) | JS |
 |-------|------|------|------------------------|----|
+| Tela de abertura (loader) | ao abrir o site | `<div class="loader">` (logo após o `<body>`) | `/* Tela de abertura (loader) */` | `sairDoLoader()` |
 | Topo (menu) | ambas | `<header class="topo">` | `/* Topo */` | tema |
 | Hero | home | `<section class="hero">` | `/* Hero */` | nenhum |
 | Seções de categoria (carrossel) | home | `<div id="categorias">` (preenchido pelo JS) | `/* Home: seções de categoria com carrossel */` | `desenharHome()`, `iniciarCarrosseis()`, `mover()` |
@@ -150,6 +151,29 @@ grep -rn "5542998316868" index.html assets/js/app.js
 ---
 
 ## 4. Seção por seção
+
+### 4.0 Tela de abertura (loader)
+
+**Onde:** `<div class="loader" id="loader">`, primeira coisa dentro do `<body>` · CSS `/* Tela de abertura (loader) */`, no fim do arquivo · JS: `sairDoLoader()`, no fim do `app.js`.
+
+O favicon fica no centro, com um anel fino girando em volta, o favicon "respirando" (leve escala) e o nome "Baroma Perfumaria" embaixo. Ele segue o tema: favicon preto no claro e branco no escuro, pelo par `.logo-claro` / `.logo-escuro`.
+
+**Quando sai:** quando as fontes e a página terminam de carregar, com uma saída em fade e uma leve ampliação. Dois limites controlam isso, no topo de `sairDoLoader()`:
+- `MIN` (900 ms): tempo mínimo na tela, para não "piscar" em conexão rápida;
+- `MAX` (3500 ms): tempo máximo, para nunca prender o visitante em conexão lenta.
+
+**Seguranças:**
+- Se o JavaScript falhar, a animação `loader-seguranca` do CSS esconde a tela sozinha depois de 6 s.
+- A rolagem da página **não** é travada durante o loader, de propósito: se algo falhar, a página nunca fica presa.
+- Para quem ativou "reduzir movimento" no sistema, o anel não gira e o favicon não pulsa: só aparece e some.
+
+**Ajustes comuns:**
+- **Tamanho do favicon:** `.loader__icone` (64px). O anel fica em `.loader__marca` (120px).
+- **Velocidade do giro:** `loader-giro` em `.loader__anel` (1,6 s por volta). O tamanho do arco fica em `stroke-dasharray` (hoje cerca de 1/4 do círculo).
+- **Tirar o nome de baixo:** apague o `<p class="loader__nome">`.
+- **Desligar o loader:** apague a `<div class="loader">` do HTML. O `sairDoLoader()` já ignora quando ela não existe.
+
+---
 
 ### 4.1 Topo (menu fixo)
 

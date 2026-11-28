@@ -363,4 +363,34 @@
 
   desenharHome();
   rotear();
+  sairDoLoader();
+
+  /* ---------- tela de abertura ---------- */
+  /* Sai quando as fontes e a página carregaram, respeitando:
+     - um tempo mínimo, para não "piscar" em conexão rápida;
+     - um tempo máximo, para nunca prender o visitante em conexão lenta. */
+  function sairDoLoader() {
+    var loader = $('loader');
+    if (!loader) return;
+    var MIN = 900, MAX = 3500;
+    var inicio = (window.performance && performance.now) ? performance.now() : 0;
+    var pronto = Promise.all([
+      document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
+      new Promise(function (ok) {
+        if (document.readyState === 'complete') ok(); else window.addEventListener('load', ok, { once: true });
+      })
+    ]);
+    var limite = new Promise(function (ok) { setTimeout(ok, MAX); });
+    var feito = false;
+    Promise.race([pronto, limite]).then(function () {
+      var falta = Math.max(0, MIN - ((window.performance ? performance.now() : MIN) - inicio));
+      setTimeout(function () {
+        if (feito) return; feito = true;
+        loader.classList.add('loader--saindo');
+        var remover = function () { if (loader.parentNode) loader.parentNode.removeChild(loader); };
+        loader.addEventListener('animationend', function (e) { if (e.target === loader) remover(); });
+        setTimeout(remover, 1000); // garantia, caso o animationend não dispare
+      }, falta);
+    });
+  }
 })();
