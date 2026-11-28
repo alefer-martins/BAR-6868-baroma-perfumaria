@@ -155,7 +155,7 @@
             '<a class="botao botao--cheio" href="#/' + g.id + '">Ver todos</a>' +
           '</div>' +
         '</div>' +
-        '<div class="carrossel">' +
+        '<div class="container carrossel">' +
           '<ul class="carrossel__trilho">' +
             destaque.map(function (p) { return cardHTML(p, true); }).join('') +
             '<li class="card card--ver-todos"><a href="#/' + g.id + '">' +

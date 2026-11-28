@@ -206,14 +206,14 @@ São montadas a partir da lista **`GRUPOS`** no topo do `app.js`, uma seção po
 - **Passa sozinho** a cada `TEMPO_CARROSSEL` ms (hoje 3500) e, no fim, volta ao começo. Cada carrossel começa defasado do anterior para não andarem todos juntos.
 - **Pausa** quando a pessoa passa o mouse, toca ou navega pelo teclado, quando a seção sai da tela, quando a aba fica em segundo plano e quando a pessoa está na página de categoria.
 - **Não anda sozinho** para quem ativou "reduzir movimento" no sistema (acessibilidade). As setas e o arrastar continuam funcionando.
-- O primeiro card alinha com o conteúdo da página, mas o trilho vai até a borda da tela. Isso é feito pela variável `--margem` em `.carrossel`.
+- O carrossel fica **dentro da largura do conteúdo** (a mesma do título e do botão "Ver todos"), sem passar das bordas, mesmo em telas muito largas.
 
 **Ajustes comuns:**
 - **Trocar a ordem das categorias:** reordene a lista `GRUPOS`. Isso também muda a ordem dos botões na página da categoria.
 - **Textos de cada categoria:** `titulo` e `desc` no `GRUPOS`.
 - **Velocidade:** `TEMPO_CARROSSEL`. Para desligar o avanço automático, aumente para um valor alto ou remova o `setInterval` em `iniciarCarrosseis()`.
 - **Quantos produtos por carrossel:** `ITENS_CARROSSEL`.
-- **Largura dos cards:** `grid-auto-columns` em `.carrossel__trilho` (44% no celular, 30% no tablet e cerca de 4,3 cards visíveis no desktop; o pedaço do próximo card indica que dá para arrastar).
+- **Quantos cards aparecem por vez:** variável `--por-vez` em `.carrossel__trilho`, hoje **2 no celular, 3 a partir de 600px e 4 a partir de 1000px**. O espaço entre os cards fica em `--gap`. A largura de cada card é calculada a partir dessas duas variáveis, então basta trocar o número.
 - **Escolher os destaques à mão:** hoje a seleção é automática. Para fixar produtos, crie uma lista de `id`s por grupo e use-a em `desenharHome()` no lugar do `sort`.
 
 ---

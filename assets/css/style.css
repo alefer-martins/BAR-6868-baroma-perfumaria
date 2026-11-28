@@ -154,20 +154,22 @@ h1 strong, h2 strong, h3 strong { font-weight: 900; }
 .secao-cat__acoes .botao { min-height: 42px; }
 @media (min-width: 760px) { .secao-cat__acoes .botao-icone { display: grid; } }
 
-/* O trilho rola de ponta a ponta da tela, mas o 1º card alinha com o container */
-.carrossel { --margem: max(16px, calc((100vw - var(--largura)) / 2 + 16px)); }
-@media (min-width: 768px) { .carrossel { --margem: max(32px, calc((100vw - var(--largura)) / 2 + 32px)); } }
+/* O carrossel fica dentro do container (mesma largura do título).
+   Cards visíveis por vez: 2 no celular, 3 no tablet, 4 no desktop.
+   Para mudar, ajuste o divisor em --por-vez e o número de gaps. */
 .carrossel__trilho {
-  list-style: none; margin: 0; padding: 4px var(--margem) 32px;
-  display: grid; grid-auto-flow: column; grid-auto-columns: 44%; column-gap: 14px;
+  --gap: 14px; --por-vez: 2;
+  list-style: none; margin: 0; padding: 4px 0 32px;
+  display: grid; grid-auto-flow: column; column-gap: var(--gap);
+  grid-auto-columns: calc((100% - (var(--por-vez) - 1) * var(--gap)) / var(--por-vez));
   overflow-x: auto; overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory; scroll-padding-inline: var(--margem);
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
 .carrossel__trilho::-webkit-scrollbar { display: none; }
 .carrossel__trilho > .card { scroll-snap-align: start; }
-@media (min-width: 600px) { .carrossel__trilho { grid-auto-columns: 30%; column-gap: 20px; } }
-@media (min-width: 1000px) { .carrossel__trilho { grid-auto-columns: calc((min(100vw, var(--largura)) - 64px - 3 * 24px) / 4.3); column-gap: 24px; } }
+@media (min-width: 600px) { .carrossel__trilho { --gap: 20px; --por-vez: 3; } }
+@media (min-width: 1000px) { .carrossel__trilho { --gap: 24px; --por-vez: 4; } }
 
 /* Último item do carrossel: atalho "Ver todos" */
 .card--ver-todos a {
