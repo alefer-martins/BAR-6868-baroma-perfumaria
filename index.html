@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Baroma Perfumaria · Catálogo</title>
+  <meta name="description" content="Catálogo Baroma Perfumaria: perfumes importados originais, árabes e mais de 80 inspirados nos mais famosos do mundo. Irati-PR.">
+  <meta name="theme-color" content="#0b0b0b">
+  <link rel="icon" href="branding/favicon.png" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="branding/favicon-dark.png" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@300..900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script>
+    // Aplica o tema antes de pintar a tela para não piscar.
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem('baroma-tema'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+
+<header class="topo" id="topo">
+  <div class="container topo__linha">
+    <a href="#/" class="topo__logo" aria-label="Baroma Perfumaria, início">
+      <img src="branding/logo-light-hz.png" class="logo-claro" alt="Baroma Perfumaria" width="166" height="63">
+      <img src="branding/logo-dark-hz.png" class="logo-escuro" alt="Baroma Perfumaria" width="166" height="63">
+    </a>
+    <nav class="topo__nav" aria-label="Seções">
+      <a href="#/inspirados">Inspirados</a>
+      <a href="#/importados">Importados</a>
+      <a href="#/arabes">Árabes</a>
+      <a href="#/victorias">Victoria's Secret</a>
+      <a href="#/casa">Casa</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    <div class="topo__acoes">
+      <a class="botao-icone" href="https://www.instagram.com/baromaperfumaria/" target="_blank" rel="noopener" aria-label="Instagram da Baroma Perfumaria" title="Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg>
+      </a>
+      <button class="botao-icone" id="alternar-tema" aria-label="Alternar tema claro e escuro" title="Alternar tema">
+        <svg class="ic-sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+        <svg class="ic-lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg>
+      </button>
+      <a class="botao botao--contorno so-desktop" href="https://www.baromaperfumaria.com.br/" target="_blank" rel="noopener">Ir para a loja</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ===== TELA: HOME ===== -->
+  <div class="tela" data-tela="home">
+    <section class="hero" id="inicio">
+      <div class="container hero__grade">
+        <div class="hero__texto">
+          <p class="sobretitulo">Catálogo Baroma Perfumaria</p>
+          <h1>Seu perfume, <strong>do seu jeito.</strong></h1>
+          <p class="hero__lead">O melhor da perfumaria mundial original e mais de 80 opções de perfumes inspirados nos mais famosos do mundo. Escolha uma linha e conheça cada fragrância.</p>
+          <div class="hero__ctas">
+            <a href="#categorias" class="botao botao--cheio">Ver as linhas</a>
+            <a href="https://wa.me/5542998316868?text=Ol%C3%A1!%20Vim%20pelo%20cat%C3%A1logo%20e%20quero%20ajuda%20para%20escolher%20um%20perfume." class="botao botao--contorno" target="_blank" rel="noopener">Falar no WhatsApp</a>
+          </div>
+        </div>
+        <div class="hero__marca" aria-hidden="true">
+          <img src="branding/logo-vt-light.webp" class="logo-claro" alt="" width="1462" height="1151">
+          <img src="branding/logo-vt-dark.webp" class="logo-escuro" alt="" width="1462" height="1151">
+        </div>
+      </div>
+    </section>
+
+    <!-- Uma seção por categoria, com carrossel. Montado pelo app.js a partir da lista GRUPOS. -->
+    <div id="categorias" class="categorias"></div>
+  </div>
+
+  <!-- ===== TELA: CATEGORIA (#/inspirados, #/arabes...) ===== -->
+  <div class="tela" data-tela="categoria" hidden>
+    <section class="catalogo" id="catalogo">
+      <div class="container">
+        <a href="#/" class="voltar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+          Início
+        </a>
+        <div class="catalogo__cabeca">
+          <div>
+            <p class="sobretitulo" id="sobretitulo-catalogo">Catálogo</p>
+            <h1 id="titulo-catalogo">Catálogo</h1>
+            <p class="catalogo__desc" id="desc-catalogo"></p>
+          </div>
+          <label class="busca">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
+            <input type="search" id="busca" placeholder="Buscar por nome, marca ou número" autocomplete="off" aria-label="Buscar nesta linha">
+          </label>
+        </div>
+
+        <nav class="filtros" aria-label="Trocar de linha" id="filtro-grupo"></nav>
+        <div class="filtros filtros--sub" role="toolbar" aria-label="Filtrar por tipo" id="filtro-sub" hidden></div>
+
+        <div class="catalogo__barra">
+          <p id="contagem" aria-live="polite"></p>
+          <div class="catalogo__opcoes">
+            <label class="chave">
+              <input type="checkbox" id="mostrar-indisponiveis">
+              <span>Mostrar esgotados</span>
+            </label>
+            <label class="ordem">
+              <span class="sr-only">Ordenar</span>
+              <select id="ordem">
+                <option value="relevancia">Em destaque</option>
+                <option value="menor">Menor preço</option>
+                <option value="maior">Maior preço</option>
+                <option value="az">Nome A–Z</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <ul class="grade" id="grade"></ul>
+        <p class="vazio" id="vazio" hidden>Nenhum perfume encontrado. Tente outro nome ou <a href="https://wa.me/5542998316868" target="_blank" rel="noopener">pergunte pelo WhatsApp</a>, podemos ter o que você procura.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="rodape" id="contato">
+  <div class="container rodape__grade">
+    <div class="rodape__marca">
+      <img src="branding/logo-dark-hz.png" alt="Baroma Perfumaria" width="200" height="76">
+      <p>O melhor da perfumaria mundial original e mais de 80 opções de perfumes inspirados nos mais famosos do mundo.</p>
+    </div>
+    <div>
+      <h4>Onde estamos</h4>
+      <p><a href="https://www.google.com/maps/search/?api=1&query=Rua+Doutor+Munhoz+da+Rocha%2C+481%2C+Centro%2C+Irati+-+PR" target="_blank" rel="noopener">Rua Doutor Munhoz da Rocha, 481<br>Centro, Irati-PR</a></p>
+    </div>
+    <div>
+      <h4>Fale conosco</h4>
+      <p>
+        <a href="https://wa.me/5542998316868" target="_blank" rel="noopener">WhatsApp (42) 99831-6868</a><br>
+        <a href="mailto:baromaperfumaria@gmail.com">baromaperfumaria@gmail.com</a><br>
+        <a href="https://www.instagram.com/baromaperfumaria/" target="_blank" rel="noopener">Instagram @baromaperfumaria</a>
+      </p>
+    </div>
+    <div>
+      <h4>Horário de atendimento</h4>
+      <p>Seg a sex: 09h às 18h<br>Sáb: 09h às 15h</p>
+    </div>
+  </div>
+  <div class="container rodape__base">
+    <span>© <span id="ano"></span> Baroma Perfumaria</span>
+    <span id="atualizado"></span>
+  </div>
+</footer>
+
+<a class="whats-flutuante" href="https://wa.me/5542998316868?text=Ol%C3%A1!%20Vim%20pelo%20cat%C3%A1logo%20da%20Baroma." target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.3.2-1.5l-.4-.3z"/></svg>
+</a>
+
+<dialog class="modal" id="modal" aria-labelledby="modal-nome">
+  <button class="modal__fechar" id="modal-fechar" aria-label="Fechar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </button>
+  <div class="modal__corpo" id="modal-corpo"></div>
+</dialog>
+
+<script src="assets/js/produtos.js?v=45c59b0460"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

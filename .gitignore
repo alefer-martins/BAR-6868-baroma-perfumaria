@@ -1,0 +1,11 @@
+# Configurações locais do Claude Code (permissões da máquina)
+.claude/
+
+# Python
+__pycache__/
+*.pyc
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
