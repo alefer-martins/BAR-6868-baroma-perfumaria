@@ -374,10 +374,25 @@ a.filtro { display: inline-flex; align-items: center; text-decoration: none; }
   stroke: var(--texto); stroke-linecap: round;
   stroke-dasharray: 90 262; /* ~1/4 do perímetro (2·π·56 ≈ 352) */
 }
-.loader__icone {
-  width: 64px; height: 64px;
+/* favicon + gorro respiram juntos */
+.loader__cabeca {
+  position: relative; width: 64px; height: 64px;
   animation: loader-respira 2.4s ease-in-out infinite, loader-entra .7s cubic-bezier(.2,.7,.2,1) both;
 }
+.loader__icone { width: 64px; height: 64px; }
+.loader__cabeca .logo-claro, .loader__cabeca .logo-escuro { position: absolute; inset: 0; }
+
+/* Gorro de Papai Noel (temporada: classe .natal no <html>, ver <head> do index.html) */
+.loader__gorro {
+  display: none; position: absolute; width: 52px; height: auto; top: -30px; left: 20px;
+  transform: rotate(16deg); transform-origin: 30% 80%;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.22));
+}
+.natal .loader__gorro { display: block; animation: gorro-balanca 2.4s ease-in-out infinite; }
+.gorro__corpo { fill: #c8102e; }
+.gorro__sombra { fill: #9e0b22; }
+.gorro__barra, .gorro__pompom { fill: #fff; stroke: #e6e6e6; stroke-width: 1.5; }
+@keyframes gorro-balanca { 0%, 100% { transform: rotate(16deg); } 50% { transform: rotate(10deg); } }
 .loader__nome {
   margin: 0; font-size: 10.5px; font-weight: 600; letter-spacing: .42em; text-transform: uppercase; color: var(--texto);
   padding-left: .42em; /* compensa o espaçamento da última letra para centralizar */

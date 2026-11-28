@@ -173,6 +173,14 @@ O favicon fica no centro, com um anel fino girando em volta, o favicon "respiran
 - **Tirar o nome de baixo:** apague o `<p class="loader__nome">`.
 - **Desligar o loader:** apague a `<div class="loader">` do HTML. O `sairDoLoader()` já ignora quando ela não existe.
 
+**Gorro de Papai Noel (temporada):**
+- Um gorro em SVG (`.loader__gorro`, dentro de `.loader__cabeca`) fica sobre o favicon, "respirando" e balançando de leve junto com ele.
+- Aparece **sozinho só na temporada: de 25/11 a 06/01**. Um script no `<head>` do `index.html` coloca a classe `natal` no `<html>` nesse período. Fora dele, o gorro nem aparece, então ninguém precisa lembrar de tirar.
+- **Testar fora da época:** abra o site com `?natal=1` no endereço (ex.: `localhost:5500/?natal=1`). Para esconder mesmo dentro da temporada, use `?natal=0`.
+- **Mudar o período:** altere a linha `var temporada = ...` no `<head>`.
+- **Cores:** `.gorro__corpo` (vermelho), `.gorro__sombra` (vermelho escuro), `.gorro__barra` e `.gorro__pompom` (branco). **Posição e tamanho:** `top`, `left`, `width` e `rotate` em `.loader__gorro`.
+- **Outras datas** (ex.: coelho na Páscoa) podem seguir o mesmo modelo: outra classe no `<html>` por período e outro SVG dentro de `.loader__cabeca`.
+
 ---
 
 ### 4.1 Topo (menu fixo)

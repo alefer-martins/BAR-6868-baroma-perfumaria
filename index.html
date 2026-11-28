@@ -20,6 +20,14 @@
       if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       document.documentElement.dataset.theme = t;
     })();
+    // Temporada de Natal: gorro no loader de 25/11 a 06/01.
+    // Para testar fora da época: ?natal=1 (força) ou ?natal=0 (esconde).
+    (function () {
+      var q = location.search.match(/[?&]natal=([01])/);
+      var h = new Date(), m = h.getMonth() + 1, d = h.getDate();
+      var temporada = (m === 11 && d >= 25) || m === 12 || (m === 1 && d <= 6);
+      if (q ? q[1] === '1' : temporada) document.documentElement.classList.add('natal');
+    })();
   </script>
 </head>
 <body>
@@ -32,8 +40,17 @@
       <circle class="loader__trilha" cx="60" cy="60" r="56"/>
       <circle class="loader__arco" cx="60" cy="60" r="56"/>
     </svg>
-    <img src="branding/favicon.png" class="loader__icone logo-claro" alt="" width="100" height="100">
-    <img src="branding/favicon-dark.png" class="loader__icone logo-escuro" alt="" width="100" height="100">
+    <span class="loader__cabeca">
+      <img src="branding/favicon.png" class="loader__icone logo-claro" alt="" width="100" height="100">
+      <img src="branding/favicon-dark.png" class="loader__icone logo-escuro" alt="" width="100" height="100">
+      <!-- Gorro de Papai Noel: só aparece com a classe .natal no <html> (temporada) -->
+      <svg class="loader__gorro" viewBox="0 0 100 84" aria-hidden="true">
+        <path class="gorro__corpo" d="M12 62 C16 36 34 12 62 9 C76 8 86 15 88 28 C80 22 70 22 63 27 C70 38 76 50 80 62 Z"/>
+        <path class="gorro__sombra" d="M63 27 C70 38 76 50 80 62 L66 62 C62 50 58 40 52 31 C56 28 59 27 63 27 Z"/>
+        <rect class="gorro__barra" x="6" y="56" width="82" height="17" rx="8.5"/>
+        <circle class="gorro__pompom" cx="88" cy="32" r="9"/>
+      </svg>
+    </span>
   </div>
   <p class="loader__nome">Baroma <span>Perfumaria</span></p>
 </div>
