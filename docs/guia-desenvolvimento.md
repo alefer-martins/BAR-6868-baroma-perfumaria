@@ -142,7 +142,7 @@ w.save('branding/logo-dark-hz.png')"
 
 ### 3.5 Contatos espalhados pelo código
 
-O número do WhatsApp (`5542998316868`) aparece **5 vezes**: 4 no `index.html` e 1 na constante `WHATS` do `app.js`. O link da loja aparece no `index.html` (botão do topo); nos cards, cada produto usa o próprio link que vem do `produtos.js`. Para trocar um contato, faça buscar e substituir no projeto inteiro e confira a contagem:
+O número do WhatsApp (`5542998316868`) aparece **5 vezes**: 4 no `index.html` e 1 na constante `WHATS` do `app.js` (usada pelos cards, pelo popup e pela seleção). O link da loja aparece no `index.html` (botão do topo); nos cards, cada produto usa o próprio link que vem do `produtos.js`. Para trocar um contato, faça buscar e substituir no projeto inteiro e confira a contagem:
 
 ```bash
 grep -rn "5542998316868" index.html assets/js/app.js
@@ -300,6 +300,43 @@ Abre ao clicar na foto ou no nome de qualquer card, no carrossel ou na grade. Us
 **Texto curto (`nota`):** são 3 textos genéricos, para inspirados, linha casa e originais. **Não temos descrição olfativa de cada produto** (notas de topo, coração e fundo). Ela está na página do produto na loja, mas a listagem que o script lê não traz esse dado.
 
 **Para trazer a descrição real:** estender o `atualizar-catalogo.py` para abrir a página de cada produto e extrair a descrição. São 164 requisições a mais e leva cerca de 1 a 2 minutos. Depois, mostrar `p.descricao` no lugar de `nota`. Não invente notas olfativas à mão: se o texto divergir da loja, gera reclamação.
+
+---
+
+### 4.5.1 Minha seleção (envio de vários perfumes pelo WhatsApp)
+
+**Para que serve:** o cliente junta os perfumes que chamaram a atenção e manda a lista inteira numa mensagem só para o WhatsApp da loja, e o **vendedor fecha a venda**. É o caminho principal de conversão. O botão "Comprar na loja" continua existindo para quem prefere finalizar sozinho na Loja Integrada. **Não há integração com o carrinho da loja, por decisão do negócio.**
+
+**Onde:** HTML no fim do `index.html` (`#abrir-selecao`, `#aviso`, `<dialog class="gaveta">`) · CSS `/* Minha seleção */`, no fim do arquivo · JS: bloco `MINHA SELEÇÃO` no `app.js`.
+
+**Fluxo:**
+1. No popup do perfume, o botão **"Adicionar à seleção"** coloca o item na lista, fecha o popup e mostra o aviso "X entrou na sua seleção", com um atalho "Ver seleção". A pessoa continua navegando.
+2. Se o item já está na seleção, o botão vira **"Na seleção · remover"**.
+3. Os cards dos itens escolhidos ganham a marca **"Na seleção"** e um contorno.
+4. O botão flutuante **"Minha seleção (N)"** aparece quando há pelo menos 1 item. No desktop fica centralizado embaixo; no celular, à esquerda do botão do WhatsApp.
+5. A **gaveta** lista os itens (com remover), o total estimado e o botão **"Enviar seleção pelo WhatsApp"**.
+
+**Mensagem enviada** (função `mensagemSelecao()`):
+```
+Olá! Montei minha seleção no catálogo da Baroma:
+
+1. Nº 317 La Bomba Carolina Herrera (inspiração) — a partir de R$ 59,00
+2. Khamrah (Lattafa) — R$ 319,00
+3. Figo (Biblioteca Olfativa) — esgotado, me avise quando chegar
+
+Total estimado: a partir de R$ 378,00
+
+Pode me ajudar a finalizar?
+```
+- O **total** soma só os itens disponíveis com preço. Se algum item tem variação de tamanho, o total vira "a partir de". Itens esgotados ou sem preço aparecem na lista, mas ficam fora da soma, e a gaveta avisa "+ N itens ... o vendedor confirma com você".
+
+**Onde fica salva:** no navegador do cliente (`localStorage`, chave `baroma-selecao`). A seleção sobrevive a recarregar a página e a fechar e abrir o site no mesmo aparelho. Não vai para nenhum servidor e não é compartilhada entre aparelhos. Ao abrir o site, itens que **saíram do catálogo** são descartados automaticamente da seleção.
+
+**Ajustes comuns:**
+- **Texto da mensagem:** `mensagemSelecao()` (abertura, formato de cada linha e fechamento).
+- **Textos da gaveta:** direto no HTML (`.gaveta__dica`, título, botão).
+- **Não fechar o popup ao adicionar:** no `app.js`, no clique de `[data-selecionar]`, troque o `el.modal.close()` por `s.outerHTML = botaoSelecaoHTML(p)`.
+- **Número do WhatsApp:** usa a mesma constante `WHATS` do resto do site.
 
 ---
 
