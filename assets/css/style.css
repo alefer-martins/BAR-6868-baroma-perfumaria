@@ -341,7 +341,7 @@ a.filtro { display: inline-flex; align-items: center; text-decoration: none; }
   background: var(--superficie); cursor: pointer; font-size: 20px; box-shadow: var(--sombra);
 }
 .modal__corpo { display: grid; }
-@media (min-width: 760px) { .modal__corpo { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 760px) { .modal__corpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .modal__foto { position: relative; aspect-ratio: 1; background: var(--foto-fundo); }
 .modal__foto img { width: 100%; height: 100%; object-fit: contain; padding: 8%; mix-blend-mode: multiply; }
 .modal__info { display: flex; flex-direction: column; gap: 10px; padding: 28px 24px 28px; }
@@ -533,3 +533,33 @@ a.filtro { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* com o botão flutuante na tela, dá espaço no fim da página */
 body.tem-selecao .rodape__base { padding-bottom: 90px; }
+
+/* Tamanhos do frasco (popup e gaveta) */
+.tamanhos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+.tamanho {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px;
+  border: 1px solid var(--linha); border-radius: var(--raio); background: transparent; color: var(--texto); cursor: pointer;
+  transition: border-color .2s, background-color .2s, color .2s;
+}
+.tamanho b { font-size: 14px; font-weight: 700; }
+.tamanho span { font-size: 11.5px; color: var(--texto-2); }
+.tamanho:hover:not(:disabled) { border-color: var(--texto); }
+.tamanho--ativo { background: var(--texto); border-color: var(--texto); color: var(--fundo); }
+.tamanho--ativo span { color: inherit; opacity: .75; }
+.tamanho:disabled { cursor: not-allowed; opacity: .45; }
+.tamanho:disabled b { text-decoration: line-through; }
+@media (max-width: 380px) { .tamanhos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.gaveta__tam select {
+  margin: 4px 0 2px; height: 32px; padding: 0 28px 0 10px; max-width: 100%;
+  border: 1px solid var(--linha); border-radius: var(--raio); appearance: none; cursor: pointer;
+  background: var(--superficie) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 8px center / 12px;
+  color: var(--texto); font: inherit; font-size: 12.5px;
+}
+
+/* textos longos nos botões do popup quebram linha em vez de alargar a coluna */
+.modal__info { min-width: 0; }
+.modal__acoes .botao { white-space: normal; text-align: center; line-height: 1.3; padding-top: 10px; padding-bottom: 10px; }
+
+/* no desktop a foto acompanha a altura do popup (que cresceu com os tamanhos) */
+@media (min-width: 760px) { .modal__foto { aspect-ratio: auto; min-height: 100%; } }

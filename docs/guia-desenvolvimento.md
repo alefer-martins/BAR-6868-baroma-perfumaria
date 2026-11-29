@@ -303,7 +303,7 @@ Montado por `cardHTML(p, false)`, a mesma função do carrossel, mas com os bot�
 
 **Onde:** `<dialog class="modal">` · CSS `/* Modal de detalhes */` · JS: função `abrir(id)`.
 
-Abre ao clicar na foto ou no nome de qualquer card, no carrossel ou na grade. Usa o `<dialog>` nativo do navegador, que já fecha com Esc e prende o foco. Fecha também no X e no clique fora. Mostra a **foto real** (inclusive dos inspirados), o rótulo, o nome, o preço, um texto curto e os dois botões. Na home, é por ele que a pessoa compra.
+Abre ao clicar na foto ou no nome de qualquer card, no carrossel ou na grade. Para produtos com **tamanhos de frasco** (hoje, todos os inspirados: 15, 30, 60 e 120 ml), o popup mostra **um botão por tamanho com o preço de cada um**. Os tamanhos esgotados aparecem riscados e desabilitados. Já vem escolhido o menor tamanho disponível. Ao trocar de tamanho, o preço exato, o botão da seleção, o "Comprar no site" (que abre a loja já naquele tamanho, via `?sku=`) e a mensagem do WhatsApp acompanham. As funções são `abrir()`, `atualizarModal()` e `oferta()` (preço, estoque e link de um produto num tamanho). Usa o `<dialog>` nativo do navegador, que já fecha com Esc e prende o foco. Fecha também no X e no clique fora. Mostra a **foto real** (inclusive dos inspirados), o rótulo, o nome, o preço, um texto curto e os dois botões. Na home, é por ele que a pessoa compra.
 
 **Texto curto (`nota`):** são 3 textos genéricos, para inspirados, linha casa e originais. **Não temos descrição olfativa de cada produto** (notas de topo, coração e fundo). Ela está na página do produto na loja, mas a listagem que o script lê não traz esse dado.
 
@@ -313,7 +313,7 @@ Abre ao clicar na foto ou no nome de qualquer card, no carrossel ou na grade. Us
 
 ### 4.5.1 Minha seleção (envio de vários perfumes pelo WhatsApp)
 
-**Para que serve:** o cliente junta os perfumes que chamaram a atenção e manda a lista inteira numa mensagem só para o WhatsApp da loja, e o **vendedor fecha a venda**. É o caminho principal de conversão. O botão "Comprar na loja" continua existindo para quem prefere finalizar sozinho na Loja Integrada. **Não há integração com o carrinho da loja, por decisão do negócio.**
+**Para que serve:** o cliente junta os perfumes que chamaram a atenção e manda a lista inteira numa mensagem só para o WhatsApp da loja, e o **vendedor fecha a venda**. É o caminho principal de conversão. O botão "Comprar no site" continua existindo para quem prefere finalizar sozinho na Loja Integrada. **Não há integração com o carrinho da loja, por decisão do negócio.**
 
 **Onde:** HTML no fim do `index.html` (`#abrir-selecao`, `#aviso`, `<dialog class="gaveta">`) · CSS `/* Minha seleção */`, no fim do arquivo · JS: bloco `MINHA SELEÇÃO` no `app.js`.
 
@@ -321,6 +321,7 @@ Abre ao clicar na foto ou no nome de qualquer card, no carrossel ou na grade. Us
 1. No popup do perfume, o botão **"Adicionar à seleção"** coloca o item na lista, fecha o popup e mostra o aviso "X entrou na sua seleção", com um atalho "Ver seleção". A pessoa continua navegando.
 2. Se o item já está na seleção, o botão vira **"Na seleção · remover"**.
 3. Os cards dos itens escolhidos ganham a marca **"Na seleção"** e um contorno.
+3a. **Cada item vai com o tamanho escolhido** no popup, e o mesmo perfume pode entrar em mais de um tamanho. Na gaveta, cada item com tamanhos tem um seletor para trocar o frasco sem voltar ao popup. Assim o total e a mensagem saem com **valores exatos**, sem "a partir de".
 4. O botão flutuante **"Minha seleção (N)"** aparece quando há pelo menos 1 item. No desktop fica centralizado embaixo; no celular, à esquerda do botão do WhatsApp.
 5. A **gaveta** lista os itens (com remover), o total estimado e o botão **"Enviar seleção pelo WhatsApp"**.
 
@@ -328,17 +329,18 @@ Abre ao clicar na foto ou no nome de qualquer card, no carrossel ou na grade. Us
 ```
 Olá! Montei minha seleção no catálogo da Baroma:
 
-1. Nº 317 La Bomba Carolina Herrera (inspiração) — a partir de R$ 59,00
+1. Nº 317 La Bomba Carolina Herrera (inspiração) · 60 ml — R$ 119,00
 2. Khamrah (Lattafa) — R$ 319,00
 3. Figo (Biblioteca Olfativa) — esgotado, me avise quando chegar
 
-Total estimado: a partir de R$ 378,00
+Total: R$ 438,00
+(1 item esgotado ou a consultar)
 
 Pode me ajudar a finalizar?
 ```
 - O **total** soma só os itens disponíveis com preço. Se algum item tem variação de tamanho, o total vira "a partir de". Itens esgotados ou sem preço aparecem na lista, mas ficam fora da soma, e a gaveta avisa "+ N itens ... o vendedor confirma com você".
 
-**Onde fica salva:** no navegador do cliente (`localStorage`, chave `baroma-selecao`). A seleção sobrevive a recarregar a página e a fechar e abrir o site no mesmo aparelho. Não vai para nenhum servidor e não é compartilhada entre aparelhos. Ao abrir o site, itens que **saíram do catálogo** são descartados automaticamente da seleção.
+**Onde fica salva:** no navegador do cliente (`localStorage`, chave `baroma-selecao`). Cada item é `{ id, v }`, com o produto e o tamanho. Seleções salvas no formato antigo (só o id) são convertidas sozinhas para o menor tamanho disponível. Se o tamanho salvo deixar de existir na loja, o item também volta para o menor disponível. A seleção sobrevive a recarregar a página e a fechar e abrir o site no mesmo aparelho. Não vai para nenhum servidor e não é compartilhada entre aparelhos. Ao abrir o site, itens que **saíram do catálogo** são descartados automaticamente da seleção.
 
 **Ajustes comuns:**
 - **Texto da mensagem:** `mensagemSelecao()` (abertura, formato de cada linha e fechamento).
@@ -396,6 +398,19 @@ O script imprime quantos itens leu por categoria e o total final. Rode sempre qu
 | `disponivel` | ausência da marca `indisponivel` |
 | `grupo`, `sub` | categoria em que o produto foi encontrado (lista `CATEGORIAS`) |
 | `nome`, `linha`, `codigo` | tratados a partir do nome da loja (ver abaixo) |
+
+**Tamanhos de frasco** (função `extrair_variacoes()`): para cada produto disponível com "a partir de" na listagem, o script abre a **página do produto** e lê cada tamanho, com nome, preço, estoque e código (SKU). Hoje são 59 páginas, cerca de 1 minuto a mais. Cada produto ganha o campo `variacoes`:
+
+```json
+"variacoes": [
+  {"id": "400850523", "nome": "15 ml", "sku": "INSP-LA-BOM-FEM-15", "preco": 59.0, "de": null, "disponivel": false},
+  {"id": "400850525", "nome": "60 ml", "sku": "INSP-LA-BOM-FEM-60", "preco": 119.0, "de": null, "disponivel": true}
+]
+```
+
+- O `preco` do produto (o "a partir de" dos cards) passa a ser o **menor preço entre os tamanhos disponíveis**. Antes era o menor de todos, mesmo esgotado: o La Bomba aparecia "a partir de R$ 59" com o 15 ml esgotado.
+- Se a página de um produto falhar, o script avisa e segue. Aquele produto fica só com o "a partir de", sem os tamanhos.
+- A leitura depende do HTML da página do produto na Loja Integrada (`var variacoes = ...`, `.atributo-item` e `.acoes-produto`). Se a loja mudar o tema, é aqui que se ajusta.
 
 **Tratamento de nomes** (função `montar()`):
 - `317 INSPIRAÇÃO LA BOMBA CAROLINA HERRERA` vira o código `317` e o nome "La Bomba Carolina Herrera".

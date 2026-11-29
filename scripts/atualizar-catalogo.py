@@ -14,6 +14,7 @@ import html
 import json
 import re
 import sys
+import time
 import urllib.request
 from datetime import date
 from pathlib import Path
@@ -140,6 +141,57 @@ def extrair(item):
     }
 
 
+def nome_tamanho(txt):
+    """'15ML' -> '15 ml'; outros nomes ficam como vieram."""
+    m = re.fullmatch(r"\s*(\d+)\s*ML\s*", txt, flags=re.I)
+    return f"{m.group(1)} ml" if m else txt.strip()
+
+
+def extrair_variacoes(h):
+    """Lê os tamanhos da página do produto na Loja Integrada.
+
+    A página traz:
+      - `var variacoes = [{<id do SKU filho>: [<id da variação>, ...]}, ...]`
+      - links `.atributo-item` com o nome de cada variação ("15ML", "30ML"...)
+      - um bloco `.acoes-produto` por SKU filho, com classe disponivel/indisponivel,
+        o código (SKU-...) e o preço em `itemprop="price"`.
+    Retorna a lista ordenada por tamanho: [{id, nome, sku, preco, de, disponivel}].
+    """
+    m = re.search(r"var variacoes = (\[.*?\]);", h)
+    if not m:
+        return []
+    mapa = json.loads(re.sub(r"(\d+):", r'"\1":', m.group(1)))  # chaves numéricas JS -> JSON
+    nomes = {vid: html.unescape(nome) for vid, nome in
+             re.findall(r'data-variacao-id="(\d+)" data-variacao-nome="([^"]*)"', h)}
+    saida = []
+    for item in mapa:
+        for filho, var_ids in item.items():
+            bloco = re.search(
+                r'<div class="acoes-produto hide (disponivel|indisponivel) SKU-([^"\s]+)" data-produto-id="'
+                + filho + r'"(.*?)(?=<div class="acoes-produto |\Z)', h, flags=re.S)
+            if not bloco:
+                continue
+            corpo = bloco.group(3)
+            preco = re.search(r'itemprop="price" content="([\d.]+)"', corpo)
+            venda = re.search(r"preco-venda[^>]*>\s*R\$\s*([\d.,]+)", corpo)
+            preco = float(preco.group(1)) if preco else None
+            de = numero(venda.group(1)) if venda and preco and numero(venda.group(1)) > preco else None
+            saida.append({
+                "id": filho,
+                "nome": " / ".join(nome_tamanho(nomes.get(str(v), "?")) for v in var_ids),
+                "sku": bloco.group(2),
+                "preco": preco,
+                "de": de,
+                "disponivel": bloco.group(1) == "disponivel",
+            })
+
+    def ordem(v):
+        n = re.match(r"(\d+)", v["nome"])
+        return (0, int(n.group(1))) if n else (1, v["nome"])
+
+    return sorted(saida, key=ordem)
+
+
 def main():
     produtos = {}
     for slug, grupo, sub in CATEGORIAS:
@@ -162,6 +214,29 @@ def main():
     lista = [montar(p) for p in produtos.values() if not re.match(r"^TESTE", p["nome_loja"], flags=re.I)]
     for p in lista:
         del p["nome_loja"]
+
+    # Tamanhos: a listagem só mostra "a partir de"; preço e estoque de cada
+    # tamanho estão na página do produto. Só abre a página de quem tem variação.
+    com_var = [p for p in lista if p["aPartir"] and p["disponivel"]]
+    print(f"  lendo tamanhos de {len(com_var)} produtos com variação...", file=sys.stderr)
+    falhas = 0
+    for i, p in enumerate(com_var, 1):
+        try:
+            p["variacoes"] = extrair_variacoes(baixar(p["url"]))
+        except Exception as e:  # uma página com problema não derruba a atualização inteira
+            falhas += 1
+            print(f"  AVISO: não consegui ler os tamanhos de {p['url']}: {e}", file=sys.stderr)
+            continue
+        disponiveis = [v["preco"] for v in p["variacoes"] if v["disponivel"] and v["preco"] is not None]
+        if disponiveis:
+            # "a partir de" passa a considerar só os tamanhos que dá para comprar
+            p["preco"] = min(disponiveis)
+            p["aPartir"] = len(set(disponiveis)) > 1
+        if i % 15 == 0:
+            print(f"    {i}/{len(com_var)}", file=sys.stderr)
+        time.sleep(0.2)  # educação com o servidor da loja
+    if falhas:
+        print(f"  {falhas} produto(s) ficaram sem tamanhos (mostram só o 'a partir de').", file=sys.stderr)
     SAIDA.parent.mkdir(parents=True, exist_ok=True)
     corpo = json.dumps(lista, ensure_ascii=False, separators=(",", ":"))
     SAIDA.write_text(

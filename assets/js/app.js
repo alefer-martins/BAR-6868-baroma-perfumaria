@@ -79,9 +79,12 @@
     if (p.grupo === 'inspirados' && p.codigo) return 'Inspiração nº ' + p.codigo;
     return p.linha || (grupo(p.grupo) || {}).nome || '';
   }
-  function linkWhats(p) {
-    var nome = (p.codigo ? p.codigo + ' ' : '') + p.nome + (p.linha && !p.codigo ? ' (' + p.linha + ')' : '');
-    var msg = p.disponivel
+  function linkWhats(p, o) {
+    // `o` (opcional) é a oferta no tamanho escolhido no popup
+    var disponivel = o ? o.disponivel : p.disponivel;
+    var nome = (p.codigo ? 'Nº ' + p.codigo + ' ' : '') + p.nome + (p.linha && !p.codigo ? ' (' + p.linha + ')' : '') +
+      (o && o.tam ? ', frasco de ' + o.tam : '');
+    var msg = disponivel
       ? 'Olá! Vi no catálogo e tenho interesse no ' + nome + '. Pode me ajudar?'
       : 'Olá! Vi no catálogo o ' + nome + ', que está esgotado. Vai chegar de novo?';
     return 'https://wa.me/' + WHATS + '?text=' + encodeURIComponent(msg);
@@ -127,7 +130,7 @@
         '<p class="card__preco">' + precoHTML(p) + '</p>' +
         (compacto ? '' :
         '<div class="card__acoes">' +
-          '<a class="botao botao--cheio" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + (p.disponivel ? 'Comprar' : 'Ver na loja') + '</a>' +
+          '<a class="botao botao--cheio" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + (p.disponivel ? 'Comprar' : 'Ver no site') + '</a>' +
           '<a class="botao botao--contorno botao-whats" href="' + linkWhats(p) + '" target="_blank" rel="noopener" aria-label="Perguntar pelo WhatsApp sobre ' + esc(p.nome) + '">' + ICONE_WHATS + '</a>' +
         '</div>') +
       '</div>' +
@@ -311,71 +314,155 @@
   }
   window.addEventListener('hashchange', rotear);
 
+  /* ---------- tamanhos (variações) ---------- */
+  /* p.variacoes vem do script: [{id, nome: "15 ml", sku, preco, de, disponivel}] */
+  function variacao(p, vid) {
+    return (p.variacoes || []).find(function (v) { return v.id === vid; }) || null;
+  }
+  function tamanhoPadrao(p) {
+    // o menor tamanho disponível; se nenhum estiver disponível, o primeiro
+    var vs = p.variacoes || [];
+    var disp = vs.filter(function (v) { return v.disponivel; });
+    return (disp[0] || vs[0] || {}).id || null;
+  }
+  // preço, disponibilidade e link de um produto num tamanho (ou do produto, se não tiver tamanhos)
+  function oferta(p, vid) {
+    var v = variacao(p, vid);
+    if (!v) return { preco: p.preco, de: p.de, disponivel: p.disponivel, aPartir: p.aPartir, url: p.url, tam: null };
+    return { preco: v.preco, de: v.de, disponivel: v.disponivel, aPartir: false,
+      url: p.url + (p.url.indexOf('?') === -1 ? '?' : '&') + 'sku=' + encodeURIComponent(v.sku), tam: v.nome };
+  }
+
   /* ---------- modal ---------- */
-  function abrir(id) {
-    var p = produtos.find(function (x) { return x.id === id; });
+  var modalAtual = null; // { p, vid }
+
+  function abrir(id, vid) {
+    var p = produtoPorId(id);
     if (!p) return;
+    modalAtual = { p: p, vid: vid || tamanhoPadrao(p) };
+    var temTamanhos = (p.variacoes || []).length > 1;
     var nota = p.grupo === 'inspirados'
-      ? 'Fragrância inspirada em ' + esc(p.nome) + '. Confira tamanhos, preços e formas de pagamento na loja.'
+      ? 'Fragrância inspirada em ' + esc(p.nome) + '.' + (temTamanhos ? ' Escolha o tamanho do frasco.' : '')
       : p.grupo === 'casa'
         ? 'Para perfumar ambientes, roupas de cama e tecidos.'
-        : 'Produto original. Confira tamanhos, detalhes e formas de pagamento na loja.';
+        : 'Produto original. Confira detalhes e formas de pagamento no site.';
     el.modalCorpo.innerHTML =
       '<div class="modal__foto">' + fotoHTML(p).replace(' loading="lazy"', '') + '</div>' +
       '<div class="modal__info">' +
         '<span class="sobretitulo">' + esc(rotulo(p)) + (p.sub && p.sub !== p.linha ? ' · ' + esc(p.sub) : '') + '</span>' +
         '<h2 id="modal-nome">' + esc(p.nome) + '</h2>' +
-        '<p class="modal__preco">' + precoHTML(p) + '</p>' +
         '<p class="modal__nota">' + nota + '</p>' +
-        '<div class="modal__acoes">' +
-          botaoSelecaoHTML(p) +
-          '<div class="modal__acoes-linha">' +
-            '<a class="botao botao--contorno" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + (p.disponivel ? 'Comprar na loja' : 'Ver na loja') + '</a>' +
-            '<a class="botao botao--contorno botao-whats" href="' + linkWhats(p) + '" target="_blank" rel="noopener" aria-label="' + (p.disponivel ? 'Tirar dúvida' : 'Avise-me') + ' pelo WhatsApp" title="' + (p.disponivel ? 'Tirar dúvida' : 'Avise-me') + ' pelo WhatsApp">' + ICONE_WHATS + '</a>' +
-          '</div>' +
-          '<p class="modal__dica">Junte vários perfumes na sua seleção e envie tudo de uma vez para o nosso vendedor pelo WhatsApp.</p>' +
-        '</div>' +
+        (temTamanhos ? '<div class="tamanhos" role="radiogroup" aria-label="Tamanho do frasco" id="modal-tamanhos"></div>' : '') +
+        '<p class="modal__preco" id="modal-preco"></p>' +
+        '<div class="modal__acoes" id="modal-acoes"></div>' +
       '</div>';
+    atualizarModal();
     if (el.modal.showModal) el.modal.showModal(); else window.open(p.url, '_blank');
   }
-  function botaoSelecaoHTML(p) {
-    return naSelecao(p.id)
-      ? '<button class="botao botao--contorno botao--selecionado" data-selecionar="' + p.id + '">' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Na seleção · remover</button>'
-      : '<button class="botao botao--cheio" data-selecionar="' + p.id + '">' +
-          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar à seleção</button>';
+
+  // redesenha o que depende do tamanho escolhido: botões de tamanho, preço e ações
+  function atualizarModal() {
+    if (!modalAtual) return;
+    var p = modalAtual.p, vid = modalAtual.vid, o = oferta(p, vid);
+    var tams = $('modal-tamanhos');
+    if (tams) {
+      tams.innerHTML = p.variacoes.map(function (v) {
+        var sel = v.id === vid;
+        return '<button class="tamanho' + (sel ? ' tamanho--ativo' : '') + '" role="radio" aria-checked="' + sel + '"' +
+          ' data-tam="' + v.id + '"' + (v.disponivel ? '' : ' disabled') + '>' +
+          '<b>' + esc(v.nome) + '</b><span>' + (v.disponivel ? (v.preco != null ? moeda(v.preco) : 'consultar') : 'esgotado') + '</span>' +
+        '</button>';
+      }).join('');
+    }
+    $('modal-preco').innerHTML = precoOfertaHTML(o);
+    $('modal-acoes').innerHTML =
+      botaoSelecaoHTML(p, vid) +
+      '<div class="modal__acoes-linha">' +
+        '<a class="botao botao--contorno" href="' + esc(o.url) + '" target="_blank" rel="noopener">' + (o.disponivel ? 'Comprar no site' : 'Ver no site') + '</a>' +
+        '<a class="botao botao--contorno botao-whats" href="' + linkWhats(p, o) + '" target="_blank" rel="noopener" aria-label="' + (o.disponivel ? 'Tirar dúvida' : 'Avise-me') + ' pelo WhatsApp" title="' + (o.disponivel ? 'Tirar dúvida' : 'Avise-me') + ' pelo WhatsApp">' + ICONE_WHATS + '</a>' +
+      '</div>' +
+      '<p class="modal__dica">Junte vários perfumes na sua seleção e envie tudo de uma vez para o nosso vendedor pelo WhatsApp.</p>';
+  }
+
+  function precoOfertaHTML(o) {
+    if (!o.disponivel || o.preco == null) return '<small>' + (o.tam ? esc(o.tam) : '&nbsp;') + '</small>Consulte disponibilidade';
+    return '<small>' + (o.tam ? 'Frasco de ' + esc(o.tam) : o.aPartir ? 'A partir de' : '&nbsp;') + '</small>' +
+      (o.de ? '<s>' + moeda(o.de) + '</s>' : '') + moeda(o.preco);
+  }
+
+  function botaoSelecaoHTML(p, vid) {
+    var tam = variacao(p, vid);
+    var sufixo = tam && (p.variacoes || []).length > 1 ? ' · ' + esc(tam.nome) : '';
+    return naSelecao(p.id, vid)
+      ? '<button class="botao botao--contorno botao--selecionado" data-selecionar="' + p.id + '" data-tam="' + (vid || '') + '">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Na seleção' + sufixo + ' · remover</button>'
+      : '<button class="botao botao--cheio" data-selecionar="' + p.id + '" data-tam="' + (vid || '') + '">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar à seleção' + sufixo + '</button>';
   }
 
   /* =====================================================================
      MINHA SELEÇÃO
-     O cliente junta vários perfumes e envia a lista inteira pelo WhatsApp
-     para o vendedor fechar a venda. Fica salva no navegador dele
-     (localStorage), então sobrevive a recarregar a página.
+     O cliente junta vários perfumes (cada um no tamanho escolhido) e envia
+     a lista inteira pelo WhatsApp para o vendedor fechar a venda.
+     Fica salva no navegador dele (localStorage).
+     Cada item: { id: <produto>, v: <id do tamanho ou null> }.
+     O mesmo perfume pode entrar em tamanhos diferentes.
      ===================================================================== */
   var CHAVE_SELECAO = 'baroma-selecao';
   var selecao = carregarSelecao();
 
   function carregarSelecao() {
-    var ids = [];
-    try { ids = JSON.parse(localStorage.getItem(CHAVE_SELECAO) || '[]'); } catch (e) {}
-    // descarta o que saiu do catálogo desde a última visita
-    return Array.isArray(ids) ? ids.filter(function (id) { return produtos.some(function (p) { return p.id === id; }); }) : [];
+    var bruto = [];
+    try { bruto = JSON.parse(localStorage.getItem(CHAVE_SELECAO) || '[]'); } catch (e) {}
+    if (!Array.isArray(bruto)) return [];
+    var vistos = {};
+    return bruto.map(function (x) {
+      var it = typeof x === 'string' ? { id: x, v: null } : x; // versão antiga guardava só o id
+      var p = it && produtoPorId(it.id);
+      if (!p) return null;                                        // saiu do catálogo
+      if (p.variacoes && p.variacoes.length && !variacao(p, it.v)) it.v = tamanhoPadrao(p);
+      if (!(p.variacoes && p.variacoes.length)) it.v = null;
+      var k = it.id + ':' + (it.v || '');
+      if (vistos[k]) return null;
+      vistos[k] = 1;
+      return { id: it.id, v: it.v };
+    }).filter(Boolean);
   }
   function salvarSelecao() {
     try { localStorage.setItem(CHAVE_SELECAO, JSON.stringify(selecao)); } catch (e) {}
   }
-  function naSelecao(id) { return selecao.indexOf(id) !== -1; }
+  function indiceNaSelecao(id, vid) {
+    for (var i = 0; i < selecao.length; i++) if (selecao[i].id === id && (selecao[i].v || null) === (vid || null)) return i;
+    return -1;
+  }
+  function naSelecao(id, vid) {
+    if (vid === undefined) return selecao.some(function (s) { return s.id === id; }); // qualquer tamanho (cards)
+    return indiceNaSelecao(id, vid) !== -1;
+  }
   function produtoPorId(id) { return produtos.find(function (p) { return p.id === id; }); }
 
-  function alternarSelecao(id) {
-    var entrou = !naSelecao(id);
-    if (entrou) selecao.push(id); else selecao.splice(selecao.indexOf(id), 1);
-    salvarSelecao();
+  function marcarCards(id) {
+    var tem = naSelecao(id);
     document.querySelectorAll('.card[data-id="' + id + '"]').forEach(function (c) {
-      c.classList.toggle('card--na-selecao', entrou);
+      c.classList.toggle('card--na-selecao', tem);
     });
-    atualizarSelecao();
+  }
+
+  function alternarSelecao(id, vid) {
+    vid = vid || null;
+    var i = indiceNaSelecao(id, vid), entrou = i === -1;
+    if (entrou) selecao.push({ id: id, v: vid }); else selecao.splice(i, 1);
+    salvarSelecao(); marcarCards(id); atualizarSelecao();
     return entrou;
+  }
+
+  function trocarTamanho(indice, vid) {
+    var it = selecao[indice];
+    if (!it) return;
+    var dup = indiceNaSelecao(it.id, vid);
+    if (dup !== -1 && dup !== indice) selecao.splice(indice, 1); // já tinha esse tamanho: junta
+    else it.v = vid;
+    salvarSelecao(); atualizarSelecao();
   }
 
   function nomeParaMensagem(p) {
@@ -383,30 +470,40 @@
     return p.nome + (p.linha ? ' (' + p.linha + ')' : '');
   }
 
+  function itensSelecao() {
+    return selecao.map(function (s, i) {
+      var p = produtoPorId(s.id);
+      return p ? { p: p, o: oferta(p, s.v), v: s.v, i: i } : null;
+    }).filter(Boolean);
+  }
+
   function mensagemSelecao(itens) {
-    var linhas = itens.map(function (p, i) {
-      var preco = !p.disponivel ? 'esgotado, me avise quando chegar'
-        : p.preco == null ? 'preço a consultar'
-        : (p.aPartir ? 'a partir de ' : '') + moeda(p.preco);
-      return (i + 1) + '. ' + nomeParaMensagem(p) + ' — ' + preco;
+    var linhas = itens.map(function (it, n) {
+      var o = it.o;
+      var preco = !o.disponivel ? 'esgotado, me avise quando chegar'
+        : o.preco == null ? 'preço a consultar'
+        : (o.aPartir ? 'a partir de ' : '') + moeda(o.preco);
+      return (n + 1) + '. ' + nomeParaMensagem(it.p) + (o.tam ? ' · ' + o.tam : '') + ' — ' + preco;
     });
     var t = totalSelecao(itens);
     return 'Olá! Montei minha seleção no catálogo da Baroma:\n\n' + linhas.join('\n') +
-      (t.valor ? '\n\nTotal estimado: ' + (t.aPartir ? 'a partir de ' : '') + moeda(t.valor) : '') +
+      (t.valor ? '\n\nTotal: ' + (t.aPartir ? 'a partir de ' : '') + moeda(t.valor) : '') +
+      (t.consultar ? '\n(' + t.consultar + (t.consultar === 1 ? ' item esgotado ou a consultar)' : ' itens esgotados ou a consultar)') : '') +
       '\n\nPode me ajudar a finalizar?';
   }
 
   function totalSelecao(itens) {
     var valor = 0, aPartir = false, consultar = 0;
-    itens.forEach(function (p) {
-      if (!p.disponivel || p.preco == null) { consultar++; return; }
-      valor += p.preco; if (p.aPartir) aPartir = true;
+    itens.forEach(function (it) {
+      var o = it.o;
+      if (!o.disponivel || o.preco == null) { consultar++; return; }
+      valor += o.preco; if (o.aPartir) aPartir = true;
     });
     return { valor: valor, aPartir: aPartir, consultar: consultar };
   }
 
   function atualizarSelecao() {
-    var itens = selecao.map(produtoPorId).filter(Boolean);
+    var itens = itensSelecao();
     var n = itens.length;
     // botão flutuante
     el.abrirSelecao.hidden = n === 0;
@@ -416,19 +513,29 @@
     // gaveta
     el.gavetaVazio.hidden = n > 0;
     el.gavetaRodape.hidden = n === 0;
-    el.gavetaLista.innerHTML = itens.map(function (p) {
+    el.gavetaLista.innerHTML = itens.map(function (it) {
+      var p = it.p, o = it.o;
       var mini = p.img && !p.codigo
         ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">'
         : '<span class="gaveta__mini-txt">' + (p.codigo ? 'Nº ' + esc(p.codigo) : esc((p.nome || '?').charAt(0))) + '</span>';
-      return '<li class="gaveta__item' + (p.disponivel ? '' : ' gaveta__item--esgotado') + '">' +
-        '<button class="gaveta__mini" data-abrir="' + p.id + '" aria-label="Ver ' + esc(p.nome) + '">' + mini + '</button>' +
+      var seletor = (p.variacoes || []).length > 1
+        ? '<label class="gaveta__tam"><span class="sr-only">Tamanho</span><select data-trocar="' + it.i + '">' +
+            p.variacoes.map(function (v) {
+              return '<option value="' + v.id + '"' + (v.id === it.v ? ' selected' : '') + (v.disponivel || v.id === it.v ? '' : ' disabled') + '>' +
+                esc(v.nome) + ' · ' + (v.disponivel ? (v.preco != null ? moeda(v.preco) : 'consultar') : 'esgotado') + '</option>';
+            }).join('') +
+          '</select></label>'
+        : '';
+      return '<li class="gaveta__item' + (o.disponivel ? '' : ' gaveta__item--esgotado') + '">' +
+        '<button class="gaveta__mini" data-abrir="' + p.id + '" data-tam="' + (it.v || '') + '" aria-label="Ver ' + esc(p.nome) + '">' + mini + '</button>' +
         '<div class="gaveta__info">' +
           '<span class="card__linha">' + esc(rotulo(p)) + '</span>' +
           '<strong>' + esc(p.nome) + '</strong>' +
-          '<span class="gaveta__preco">' + (!p.disponivel ? 'Esgotado' : p.preco == null ? 'Preço a consultar'
-            : (p.aPartir ? 'a partir de ' : '') + moeda(p.preco)) + '</span>' +
+          seletor +
+          (seletor && o.disponivel ? '' : '<span class="gaveta__preco">' + (!o.disponivel ? (o.tam ? o.tam + ' esgotado' : 'Esgotado') : o.preco == null ? 'Preço a consultar'
+            : (o.aPartir ? 'a partir de ' : '') + moeda(o.preco)) + '</span>') +
         '</div>' +
-        '<button class="gaveta__remover" data-remover="' + p.id + '" aria-label="Remover ' + esc(p.nome) + ' da seleção">' +
+        '<button class="gaveta__remover" data-remover="' + p.id + '" data-tam="' + (it.v || '') + '" aria-label="Remover ' + esc(p.nome) + ' da seleção">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
       '</li>';
     }).join('');
@@ -464,24 +571,31 @@
     var b = e.target.closest('[data-abrir]');
     if (b) {
       if (el.gaveta.open) el.gaveta.close();
-      abrir(b.dataset.abrir);
+      abrir(b.dataset.abrir, b.dataset.tam || null);
       return;
     }
     // Adicionar/remover no popup: ao adicionar, fecha o popup para a pessoa continuar escolhendo
+    var tb = e.target.closest('.tamanho[data-tam]');
+    if (tb && modalAtual) { modalAtual.vid = tb.dataset.tam; atualizarModal(); return; }
     var s = e.target.closest('[data-selecionar]');
     if (s) {
-      var p = produtoPorId(s.dataset.selecionar);
-      var entrou = alternarSelecao(s.dataset.selecionar);
+      var p = produtoPorId(s.dataset.selecionar), vid = s.dataset.tam || null;
+      var entrou = alternarSelecao(p.id, vid);
       if (entrou) {
         el.modal.close();
-        avisar(p.nome + ' entrou na sua seleção');
+        var v = variacao(p, vid);
+        avisar(p.nome + (v && p.variacoes.length > 1 ? ' (' + v.nome + ')' : '') + ' entrou na sua seleção');
       } else {
-        s.outerHTML = botaoSelecaoHTML(p);
+        atualizarModal();
       }
       return;
     }
     var r = e.target.closest('[data-remover]');
-    if (r) alternarSelecao(r.dataset.remover);
+    if (r) alternarSelecao(r.dataset.remover, r.dataset.tam || null);
+  });
+  el.gavetaLista.addEventListener('change', function (e) {
+    var s = e.target.closest('[data-trocar]');
+    if (s) trocarTamanho(+s.dataset.trocar, s.value);
   });
   el.abrirSelecao.addEventListener('click', abrirGaveta);
   $('aviso-ver').addEventListener('click', abrirGaveta);
@@ -489,7 +603,8 @@
   el.gaveta.addEventListener('click', function (e) { if (e.target === el.gaveta) el.gaveta.close(); });
   $('limpar-selecao').addEventListener('click', function () {
     if (!confirm('Limpar todos os perfumes da sua seleção?')) return;
-    selecao.slice().forEach(alternarSelecao);
+    var ids = selecao.map(function (s) { return s.id; });
+    selecao = []; salvarSelecao(); atualizarSelecao(); ids.forEach(marcarCards);
   });
   el.subs.addEventListener('click', function (e) {
     var b = e.target.closest('[data-sub]');
