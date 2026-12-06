@@ -229,7 +229,7 @@ São montadas a partir da lista **`GRUPOS`** no topo do `app.js`, uma seção po
 - **Título** (`titulo` no `GRUPOS`, aceita `<strong>`) e **descrição** (`desc`).
 - **Setas** (só no desktop) e o botão **"Ver todos"**, que abre a página da categoria.
 - **Carrossel** com até `ITENS_CARROSSEL` produtos (hoje 12): primeiro os que têm foto, na ordem da loja. No fim vem um card "Ver todos" com a contagem.
-- Categoria sem nenhum produto disponível **não aparece**.
+- Categoria sem nenhum produto disponível **não aparece**. A regra vale para o site inteiro, via `grupo()` no `app.js`: o grupo também some do link no menu do topo, dos botões da página de categoria e do endereço direto (`#/importados` vazio volta para a home). Quando a loja recadastrar os produtos e o script rodar, o grupo volta sozinho, sem mexer no código. Em dez/2026 a loja esvaziou Importados, Árabes, Victoria's Secret e Aura Beauty, por isso hoje só aparecem Inspirados e Casa.
 
 **Cards do carrossel** são a versão compacta (`cardHTML(p, true)`): foto, rótulo, nome e preço, **sem botões**, para a home não ficar carregada. Clicar abre o modal, que tem "Comprar" e WhatsApp.
 

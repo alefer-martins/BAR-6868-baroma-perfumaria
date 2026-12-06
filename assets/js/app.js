@@ -55,8 +55,12 @@
   function normalizar(t) {
     return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   }
+  /* Só devolve grupos com algum produto disponível: um grupo que a loja esvaziou
+     some do menu, da home e da rota, e volta sozinho quando a loja recadastrar. */
   function grupo(id) {
-    for (var i = 0; i < GRUPOS.length; i++) if (GRUPOS[i].id === id) return GRUPOS[i];
+    for (var i = 0; i < GRUPOS.length; i++) {
+      if (GRUPOS[i].id === id) return doGrupo(id, false).length ? GRUPOS[i] : null;
+    }
     return null;
   }
   function moeda(v) {
@@ -634,6 +638,12 @@
     $('atualizado').textContent = 'Catálogo atualizado em ' + d[2] + '/' + d[1] + '/' + d[0];
   }
 
+  // Menu do topo: esconde os links de grupos vazios (ver grupo())
+  document.querySelectorAll('.topo__nav a[href^="#/"]').forEach(function (a) {
+    var id = a.getAttribute('href').slice(2);
+    var existe = GRUPOS.some(function (g) { return g.id === id; });
+    if (existe && !grupo(id)) a.hidden = true;
+  });
   desenharHome();
   rotear();
   atualizarSelecao();
