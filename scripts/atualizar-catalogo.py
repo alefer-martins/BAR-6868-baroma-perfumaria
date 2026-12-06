@@ -30,7 +30,6 @@ CATEGORIAS = [
     ("masculinos", "inspirados", "Masculino"),
     ("arabes", "inspirados", "Árabes"),
     ("nicho", "inspirados", "Nicho"),
-    ("perfumes-inspirados----rabes", "inspirados", "Árabes"),
     ("perfumes-inspirados", "inspirados", None),
     ("femininos-24007763", "importados", "Feminino"),
     ("masculinos-24007762", "importados", "Masculino"),
@@ -41,7 +40,6 @@ CATEGORIAS = [
     ("victorias-secret", "victorias", None),
     ("aura-beauty", "aura", None),
     ("-gua-perfumada", "casa", "Água Perfumada"),
-    ("linha-casa", "casa", None),
     ("casa", "casa", None),
 ]
 
@@ -197,7 +195,14 @@ def main():
     for slug, grupo, sub in CATEGORIAS:
         pagina = 1
         while True:
-            h = baixar(f"{BASE}{slug}?pagina={pagina}")
+            try:
+                h = baixar(f"{BASE}{slug}?pagina={pagina}")
+            except urllib.error.HTTPError as e:
+                if e.code != 404:
+                    raise
+                # a loja apagou ou renomeou a categoria: segue com as outras
+                print(f"  AVISO: categoria '{slug}' não existe mais na loja (404); revise CATEGORIAS.", file=sys.stderr)
+                break
             itens = re.split(r'<div class="listagem-item ', h)[1:]
             for item in itens:
                 p = extrair(item)
