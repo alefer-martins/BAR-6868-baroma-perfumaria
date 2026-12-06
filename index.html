@@ -60,6 +60,13 @@
     <a href="#/" class="topo__logo" aria-label="Baroma Perfumaria, início">
       <img src="branding/logo-light-hz.png" class="logo-claro" alt="Baroma Perfumaria" width="166" height="63">
       <img src="branding/logo-dark-hz.png" class="logo-escuro" alt="Baroma Perfumaria" width="166" height="63">
+      <!-- Natal: gorro no último "a" de Baroma (só com a classe .natal) -->
+      <svg class="topo__gorro" viewBox="0 0 100 84" aria-hidden="true">
+        <path class="gorro__corpo" d="M12 62 C16 36 34 12 62 9 C76 8 86 15 88 28 C80 22 70 22 63 27 C70 38 76 50 80 62 Z"/>
+        <path class="gorro__sombra" d="M63 27 C70 38 76 50 80 62 L66 62 C62 50 58 40 52 31 C56 28 59 27 63 27 Z"/>
+        <rect class="gorro__barra" x="6" y="56" width="82" height="17" rx="8.5"/>
+        <circle class="gorro__pompom" cx="88" cy="32" r="9"/>
+      </svg>
     </a>
     <nav class="topo__nav" aria-label="Seções">
       <a href="#/inspirados">Inspirados</a>
@@ -85,6 +92,13 @@
 <main>
   <!-- ===== TELA: HOME ===== -->
   <div class="tela" data-tela="home">
+    <!-- Natal: faixa de presente (só com a classe .natal) -->
+    <aside class="natal-faixa" aria-label="Presentes de Natal">
+      <div class="container natal-faixa__linha">
+        <p><strong>Presente de Natal?</strong> A gente te ajuda a escolher o perfume certo pelo WhatsApp.</p>
+        <a class="botao natal-faixa__botao" href="https://wa.me/5542998316868?text=Ol%C3%A1!%20Vim%20pelo%20cat%C3%A1logo%20e%20quero%20ajuda%20para%20escolher%20um%20perfume%20de%20presente%20de%20Natal." target="_blank" rel="noopener">Pedir ajuda</a>
+      </div>
+    </aside>
     <section class="hero" id="inicio">
       <div class="container hero__grade">
         <div class="hero__texto">
@@ -161,6 +175,7 @@
     <div class="rodape__marca">
       <img src="branding/logo-dark-hz.png" alt="Baroma Perfumaria" width="200" height="76">
       <p>O melhor da perfumaria mundial original e mais de 80 opções de perfumes inspirados nos mais famosos do mundo.</p>
+      <p class="rodape__natal">A Baroma deseja a você boas festas e um feliz Ano Novo.</p>
     </div>
     <div>
       <h4>Onde estamos</h4>
@@ -224,7 +239,9 @@
   <div class="gaveta__rodape" id="gaveta-rodape">
     <div class="gaveta__total"><span>Total estimado</span><b id="gaveta-total"></b></div>
     <p class="gaveta__nota" id="gaveta-nota" hidden></p>
-    <a class="botao botao--cheio botao--whats" id="enviar-selecao" href="#" target="_blank" rel="noopener">
+    <!-- Natal: avisa o vendedor que é presente (só com a classe .natal) -->
+    <label class="gaveta__presente"><input type="checkbox" id="para-presente"> É para presente de Natal</label>
+    <a class="botao botao--cheio botao--whats" id="enviar-selecao" data-neve href="#" target="_blank" rel="noopener">
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5 1.9.8 2.6.9 3.6.7.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.3.2-1.5l-.4-.3z"/></svg>
       Enviar seleção pelo WhatsApp
     </a>

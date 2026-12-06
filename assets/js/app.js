@@ -134,7 +134,7 @@
         '<p class="card__preco">' + precoHTML(p) + '</p>' +
         (compacto ? '' :
         '<div class="card__acoes">' +
-          '<a class="botao botao--cheio" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + (p.disponivel ? 'Comprar' : 'Ver no site') + '</a>' +
+          '<a class="botao botao--cheio"' + (p.disponivel ? ' data-neve' : '') + ' href="' + esc(p.url) + '" target="_blank" rel="noopener">' + (p.disponivel ? 'Comprar' : 'Ver no site') + '</a>' +
           '<a class="botao botao--contorno botao-whats" href="' + linkWhats(p) + '" target="_blank" rel="noopener" aria-label="Perguntar pelo WhatsApp sobre ' + esc(p.nome) + '">' + ICONE_WHATS + '</a>' +
         '</div>') +
       '</div>' +
@@ -382,7 +382,7 @@
     $('modal-acoes').innerHTML =
       botaoSelecaoHTML(p, vid) +
       '<div class="modal__acoes-linha">' +
-        '<a class="botao botao--contorno" href="' + esc(o.url) + '" target="_blank" rel="noopener">' + (o.disponivel ? 'Comprar no site' : 'Ver no site') + '</a>' +
+        '<a class="botao botao--contorno"' + (o.disponivel ? ' data-neve' : '') + ' href="' + esc(o.url) + '" target="_blank" rel="noopener">' + (o.disponivel ? 'Comprar no site' : 'Ver no site') + '</a>' +
         '<a class="botao botao--contorno botao-whats" href="' + linkWhats(p, o) + '" target="_blank" rel="noopener" aria-label="' + (o.disponivel ? 'Tirar dúvida' : 'Avise-me') + ' pelo WhatsApp" title="' + (o.disponivel ? 'Tirar dúvida' : 'Avise-me') + ' pelo WhatsApp">' + ICONE_WHATS + '</a>' +
       '</div>' +
       '<p class="modal__dica">Junte vários perfumes na sua seleção e envie tudo de uma vez para o nosso vendedor pelo WhatsApp.</p>';
@@ -493,6 +493,7 @@
     return 'Olá! Montei minha seleção no catálogo da Baroma:\n\n' + linhas.join('\n') +
       (t.valor ? '\n\nTotal: ' + (t.aPartir ? 'a partir de ' : '') + moeda(t.valor) : '') +
       (t.consultar ? '\n(' + t.consultar + (t.consultar === 1 ? ' item esgotado ou a consultar)' : ' itens esgotados ou a consultar)') : '') +
+      (NATAL && $('para-presente').checked ? '\n\nÉ para presente de Natal.' : '') +
       '\n\nPode me ajudar a finalizar?';
   }
 
@@ -552,6 +553,51 @@
     el.enviarSelecao.href = 'https://wa.me/' + WHATS + '?text=' + encodeURIComponent(mensagemSelecao(itens));
   }
 
+  /* =====================================================================
+     NATAL: flocos de neve ao clicar nos botões de ação
+     Só na temporada (classe .natal no <html>, ver <head> do index.html) e
+     nunca para quem pediu "reduzir movimento" no sistema.
+     Botões: Adicionar à seleção (ao entrar), Comprar e Enviar seleção.
+     ===================================================================== */
+  var NATAL = document.documentElement.classList.contains('natal');
+  var FLOCOS = 12;
+  var FLOCO_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7' +
+    'M12 2 9.8 4.2M12 2l2.2 2.2M12 22l-2.2-2.2M12 22l2.2-2.2M3.3 7l3 .8M3.3 7l.8-3M20.7 17l-3-.8M20.7 17l-.8 3' +
+    'M3.3 17l.8 3M3.3 17l3-.8M20.7 7l-.8-3M20.7 7l-3 .8"/></svg>';
+
+  // onde nascem os flocos: no ponto do clique, ou no centro do botão (teclado)
+  function pontoDoClique(e, alvo) {
+    if (e && (e.clientX || e.clientY)) return { x: e.clientX, y: e.clientY };
+    var r = alvo.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  // `pai`: um <dialog> aberto fica por cima de tudo, então os flocos nascem dentro dele
+  function nevar(ponto, pai) {
+    if (!NATAL || !document.body.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    pai = pai || document.body;
+    for (var i = 0; i < FLOCOS; i++) {
+      var f = document.createElement('span');
+      f.className = 'floco' + (i % 3 === 0 ? ' floco--vermelho' : '');
+      f.innerHTML = FLOCO_SVG;
+      f.style.left = ponto.x + 'px';
+      f.style.top = ponto.y + 'px';
+      f.style.fontSize = (9 + Math.random() * 11) + 'px';
+      pai.appendChild(f);
+      // espalha em leque para cima e depois cai girando
+      var ang = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.3;
+      var dist = 45 + Math.random() * 70;
+      var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
+      var giro = (Math.random() - .5) * 360;
+      f.animate([
+        { transform: 'translate(-50%, -50%) scale(.2)', opacity: 0 },
+        { transform: 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) rotate(' + giro / 2 + 'deg)', opacity: 1, offset: .35 },
+        { transform: 'translate(calc(-50% + ' + dx * 1.3 + 'px), calc(-50% + ' + (dy + 90) + 'px)) rotate(' + giro + 'deg) scale(.7)', opacity: 0 }
+      ], { duration: 1000 + Math.random() * 500, easing: 'cubic-bezier(.2,.6,.4,1)' })
+        .onfinish = (function (no) { return function () { no.remove(); }; })(f);
+    }
+  }
+
   var avisoTimer;
   function avisar(texto) {
     $('aviso-texto').textContent = texto;
@@ -586,7 +632,9 @@
       var p = produtoPorId(s.dataset.selecionar), vid = s.dataset.tam || null;
       var entrou = alternarSelecao(p.id, vid);
       if (entrou) {
+        var ponto = pontoDoClique(e, s); // antes de fechar: depois o botão some
         el.modal.close();
+        nevar(ponto);
         var v = variacao(p, vid);
         avisar(p.nome + (v && p.variacoes.length > 1 ? ' (' + v.nome + ')' : '') + ' entrou na sua seleção');
       } else {
@@ -597,6 +645,12 @@
     var r = e.target.closest('[data-remover]');
     if (r) alternarSelecao(r.dataset.remover, r.dataset.tam || null);
   });
+  // Flocos nos botões marcados com data-neve (Comprar e Enviar seleção)
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-neve]');
+    if (a) nevar(pontoDoClique(e, a), a.closest('dialog[open]'));
+  });
+  $('para-presente').addEventListener('change', atualizarSelecao);
   el.gavetaLista.addEventListener('change', function (e) {
     var s = e.target.closest('[data-trocar]');
     if (s) trocarTamanho(+s.dataset.trocar, s.value);

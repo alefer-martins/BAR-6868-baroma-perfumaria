@@ -563,3 +563,123 @@ body.tem-selecao .rodape__base { padding-bottom: 90px; }
 
 /* no desktop a foto acompanha a altura do popup (que cresceu com os tamanhos) */
 @media (min-width: 760px) { .modal__foto { aspect-ratio: auto; min-height: 100%; } }
+
+/* =====================================================================
+   NATAL (temporada: classe .natal no <html>, ver <head> do index.html)
+   Tudo abaixo só aparece de 25/11 a 06/01. Teste fora da época: ?natal=1.
+   Acento da data: vermelho do gorro + dourado, sobre o preto e branco da marca.
+   ===================================================================== */
+:root {
+  --natal-vermelho: #c8102e; --natal-vermelho-escuro: #9e0b22; --natal-dourado: #c9a227;
+  /* festão: fio dourado com bolinhas, repetido na horizontal (80x16) */
+  --natal-festao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 16'%3E%3Cpath d='M0 1Q20 11 40 1T80 1' fill='none' stroke='%23c9a227' stroke-width='1.2'/%3E%3Ccircle cx='20' cy='9.5' r='3.2' fill='%23c8102e'/%3E%3Ccircle cx='19' cy='8.6' r='.9' fill='%23fff' fill-opacity='.7'/%3E%3Ccircle cx='60' cy='9' r='2.6' fill='%23c9a227'/%3E%3C/svg%3E");
+  /* laço de presente vermelho (40x28) */
+  --natal-laco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cpath d='M20 14 14 27l4-1.5L20 27zM20 14l6 13-4-1.5L20 27z' fill='%239e0b22'/%3E%3Cpath d='M20 14C12 2 2 4 4 12s10 5 16 2zM20 14c8-12 18-10 16-2s-10 5-16 2z' fill='%23c8102e'/%3E%3Cpath d='M20 14C14 7 8 7 7 10M20 14c6-7 12-7 13-4' fill='none' stroke='%23fff' stroke-opacity='.35' stroke-width='1'/%3E%3Ccircle cx='20' cy='14' r='3.6' fill='%239e0b22'/%3E%3C/svg%3E");
+}
+
+/* Festão pendurado na borda de baixo do topo */
+.natal .topo::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; pointer-events: none;
+  background: var(--natal-festao) repeat-x 0 0 / 80px 16px;
+}
+
+/* Rodapé: linha de boas festas */
+.rodape .rodape__natal { display: none; margin-top: 14px; color: var(--natal-dourado); font-weight: 600; }
+.natal .rodape__natal { display: block; }
+
+/* Cards como presentes: laço no canto da foto; nos inspirados (bloco preto), fita cruzando */
+.natal .card__foto::after {
+  content: ""; position: absolute; top: 12%; right: 12%; z-index: 2; width: 34px; height: 24px;
+  transform: translate(50%, -50%); background: var(--natal-laco) no-repeat center / contain;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); pointer-events: none;
+}
+.natal .card--na-selecao .card__foto::after { display: none; } /* o selo "Na seleção" usa esse canto */
+.natal .card__numero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to right, transparent calc(88% - 2px), var(--natal-vermelho) calc(88% - 2px) calc(88% + 2px), transparent calc(88% + 2px)),
+    linear-gradient(to bottom, transparent calc(12% - 2px), var(--natal-vermelho) calc(12% - 2px) calc(12% + 2px), transparent calc(12% + 2px));
+}
+
+/* Brilhos dourados no fundo do hero (sem produtos por cima), em duas camadas:
+   ::before  bolinhas de neve dourada caindo;
+   ::after   estrelinhas de 4 pontas descendo devagar e piscando.
+   Desempenho: as camadas se movem com transform (e piscam com opacity), que o
+   processador gráfico faz sozinho, sem redesenhar a área a cada quadro.
+   Cada camada começa um "período" acima do hero (top negativo) e desce
+   exatamente esse período: o padrão repete e a volta ao início não dá pulo. */
+.natal .hero { position: relative; }
+.natal .hero__grade { position: relative; z-index: 1; }
+.natal .hero::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -240px; bottom: 0;
+  pointer-events: none; opacity: .9; will-change: transform;
+  background-image:
+    radial-gradient(circle, var(--natal-dourado) 0 2.6px, transparent 3.4px),
+    radial-gradient(circle, var(--natal-dourado) 0 1.9px, transparent 2.6px),
+    radial-gradient(circle, var(--natal-dourado) 0 1.3px, transparent 1.9px),
+    radial-gradient(circle, var(--natal-dourado) 0 1px, transparent 1.5px);
+  /* os 4 tamanhos dividem 240 (o período): 240, 120, 80, 60 */
+  background-size: 240px 240px, 120px 120px, 80px 80px, 60px 60px;
+  background-position: 20px 0, 90px 40px, 50px 70px, 10px 25px;
+  animation: neve-hero 13s linear infinite;
+}
+@keyframes neve-hero { from { transform: translateY(0); } to { transform: translateY(240px); } }
+.natal .hero::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -260px; bottom: 0;
+  pointer-events: none; will-change: transform, opacity;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 260' fill='%23c9a227'%3E%3Cpath d='M10 0q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10z' transform='translate(30 40)'/%3E%3Cpath d='M10 0q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10z' transform='translate(180 20) scale(.6)'/%3E%3Cpath d='M10 0q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10z' transform='translate(120 150) scale(.85)'/%3E%3Cpath d='M10 0q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10z' transform='translate(220 190) scale(.5)'/%3E%3Cpath d='M10 0q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10z' transform='translate(60 220) scale(.65)'/%3E%3C/svg%3E") 0 0 / 260px 260px;
+  animation: brilho-desce 30s linear infinite, brilho-pisca 2.6s ease-in-out infinite alternate;
+}
+@keyframes brilho-desce { from { transform: translateY(0); } to { transform: translateY(260px); } } /* período = tile de 260 */
+@keyframes brilho-pisca { from { opacity: .35; } to { opacity: 1; } }
+
+/* Gorro no último "a" de "Baroma", no logo do topo */
+.topo__logo { position: relative; }
+/* Em % do logo, para acompanhar o tamanho dele (132px no celular, 150px no desktop).
+   O último "a" vai de 91,6% a 98,8% da largura, com o topo em 44% da altura;
+   a aba do gorro assenta em cima dele. */
+.topo__gorro {
+  display: none; position: absolute; width: 11%; height: auto; top: 27%; left: 90%;
+  transform: rotate(10deg); transform-origin: 47% 77%;
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)); pointer-events: none;
+}
+.natal .topo__gorro { display: block; }
+
+/* Faixa de presente no alto da home */
+/* os primeiros 18px ficam na cor do fundo: é onde o festão pendura, sem sumir no vermelho */
+.natal-faixa { display: none; background: linear-gradient(var(--fundo) 0 18px, var(--natal-vermelho-escuro) 18px); color: #fff; }
+.natal .natal-faixa { display: block; }
+.natal-faixa__linha {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px;
+  padding-top: 30px; padding-bottom: 12px; text-align: center; /* 18px do festão + 12px de respiro */
+}
+.natal-faixa p { margin: 0; font-size: 14px; font-weight: 300; }
+.natal-faixa p strong { font-weight: 900; }
+.natal-faixa__botao { min-height: 36px; padding: 0 18px; border-color: #fff; color: #fff; background: transparent; }
+.natal-faixa__botao:hover { background: #fff; color: var(--natal-vermelho-escuro); }
+
+/* Bolinha pendurada ao lado do título de cada seção (alterna vermelho e dourado) */
+.natal .secao-cat h2::after, .natal #titulo-catalogo::after {
+  content: ""; display: inline-block; width: .42em; height: .9em; margin-left: .22em; vertical-align: top;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 42'%3E%3Cpath d='M10 0v15' stroke='%23c9a227' stroke-width='1.2'/%3E%3Crect x='7' y='14' width='6' height='4' rx='1' fill='%23c9a227'/%3E%3Ccircle cx='10' cy='29' r='9.5' fill='%23c8102e'/%3E%3Ccircle cx='6.5' cy='25.5' r='2.4' fill='%23fff' fill-opacity='.55'/%3E%3C/svg%3E") no-repeat top center / contain;
+  transform-origin: 50% 0; animation: enfeite-balanca 3.2s ease-in-out infinite;
+}
+.natal .secao-cat:nth-child(even) h2::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 42'%3E%3Cpath d='M10 0v15' stroke='%23c9a227' stroke-width='1.2'/%3E%3Crect x='7' y='14' width='6' height='4' rx='1' fill='%23c9a227'/%3E%3Ccircle cx='10' cy='29' r='9.5' fill='%23c9a227'/%3E%3Ccircle cx='6.5' cy='25.5' r='2.4' fill='%23fff' fill-opacity='.55'/%3E%3C/svg%3E");
+  animation-delay: -1.6s;
+}
+@keyframes enfeite-balanca { 0%, 100% { transform: rotate(5deg); } 50% { transform: rotate(-5deg); } }
+
+/* "É para presente" na gaveta da seleção */
+.gaveta__presente { display: none; align-items: center; gap: 10px; font-size: 13.5px; cursor: pointer; }
+.natal .gaveta__presente { display: flex; }
+.gaveta__presente input { width: 18px; height: 18px; margin: 0; accent-color: var(--natal-vermelho); }
+
+/* Flocos de neve dos botões de ação (criados pelo app.js, função nevar) */
+.floco { position: fixed; z-index: 9999; line-height: 0; pointer-events: none; color: var(--natal-dourado); }
+.floco svg { stroke-width: 2; }
+.floco--vermelho { color: var(--natal-vermelho); }
+
+@media (prefers-reduced-motion: reduce) {
+  .natal .secao-cat h2::after, .natal #titulo-catalogo::after, .natal .hero::before, .natal .hero::after { animation: none; }
+}
