@@ -386,7 +386,7 @@ A linha de base traz o ano (automático) e a data em que o catálogo foi atualiz
 
 **Onde:** `<a class="whats-flutuante">` · CSS `/* WhatsApp flutuante */`
 
-Botão redondo fixo no canto inferior direito, nas cores do tema e não no verde do WhatsApp, para seguir o preto e branco da marca. Se quiser o verde oficial, troque `background` por `#25D366` e `color` por `#fff`.
+Botão redondo fixo no canto inferior direito, no **verde oficial do WhatsApp** (`#25D366`, ícone branco), igual nos dois temas. É a única peça fora do preto e branco da marca, de propósito: o cliente reconhece de longe e é onde a venda fecha. Para voltar às cores do tema, troque `background` por `var(--destaque)` e `color` por `var(--destaque-texto)`.
 
 ---
 

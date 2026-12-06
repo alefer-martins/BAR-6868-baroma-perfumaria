@@ -316,11 +316,11 @@ a.filtro { display: inline-flex; align-items: center; text-decoration: none; }
   font-size: 12px; color: rgba(255,255,255,.45);
 }
 
-/* WhatsApp flutuante */
+/* WhatsApp flutuante: verde oficial do WhatsApp, igual nos dois temas, para ser reconhecido de longe */
 .whats-flutuante {
   position: fixed; right: 18px; bottom: 18px; z-index: 30;
   width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%;
-  background: var(--destaque); color: var(--destaque-texto); box-shadow: var(--sombra);
+  background: #25d366; color: #fff; box-shadow: var(--sombra);
   transition: transform .2s;
 }
 .whats-flutuante:hover { transform: scale(1.06); }
