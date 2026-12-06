@@ -571,6 +571,10 @@ body.tem-selecao .rodape__base { padding-bottom: 90px; }
    ===================================================================== */
 :root {
   --natal-vermelho: #c8102e; --natal-vermelho-escuro: #9e0b22; --natal-dourado: #c9a227;
+  /* cascata de luzes do hero (120x66, gerada por um script: fio + 2 grupos de lâmpadas que piscam alternados) */
+  --cascata-fio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 66'%3E%3Cpath d='M0 4Q30 10 60 4T120 4' fill='none' stroke='%23c9a227' stroke-width='1'/%3E%3Cpath d='M10 5.7v34' stroke='%23c9a227' stroke-opacity='.55' stroke-width='.7'/%3E%3Cpath d='M30 7.0v50' stroke='%23c9a227' stroke-opacity='.55' stroke-width='.7'/%3E%3Cpath d='M50 5.7v24' stroke='%23c9a227' stroke-opacity='.55' stroke-width='.7'/%3E%3Cpath d='M70 5.7v44' stroke='%23c9a227' stroke-opacity='.55' stroke-width='.7'/%3E%3Cpath d='M90 7.0v54' stroke='%23c9a227' stroke-opacity='.55' stroke-width='.7'/%3E%3Cpath d='M110 5.7v30' stroke='%23c9a227' stroke-opacity='.55' stroke-width='.7'/%3E%3C/svg%3E");
+  --cascata-luz-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 66'%3E%3Ccircle cx='10' cy='12.7' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='10' cy='12.7' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='10' cy='12.7' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='10' cy='34.7' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='10' cy='34.7' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='10' cy='34.7' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='30' cy='25.0' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='30' cy='25.0' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='30' cy='25.0' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='30' cy='47.0' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='30' cy='47.0' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='30' cy='47.0' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='50' cy='12.7' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='50' cy='12.7' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='50' cy='12.7' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='70' cy='23.7' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='70' cy='23.7' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='70' cy='23.7' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='70' cy='45.7' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='70' cy='45.7' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='70' cy='45.7' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='90' cy='14.0' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='90' cy='14.0' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='90' cy='14.0' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='90' cy='36.0' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='90' cy='36.0' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='90' cy='36.0' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='90' cy='58.0' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='90' cy='58.0' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='90' cy='58.0' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='110' cy='23.7' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='110' cy='23.7' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='110' cy='23.7' r='.8' fill='%23fff8e1'/%3E%3C/svg%3E");
+  --cascata-luz-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 66'%3E%3Ccircle cx='10' cy='23.7' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='10' cy='23.7' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='10' cy='23.7' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='30' cy='14.0' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='30' cy='14.0' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='30' cy='14.0' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='30' cy='36.0' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='30' cy='36.0' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='30' cy='36.0' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='50' cy='23.7' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='50' cy='23.7' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='50' cy='23.7' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='70' cy='12.7' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='70' cy='12.7' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='70' cy='12.7' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='70' cy='34.7' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='70' cy='34.7' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='70' cy='34.7' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='90' cy='25.0' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='90' cy='25.0' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='90' cy='25.0' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='90' cy='47.0' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='90' cy='47.0' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='90' cy='47.0' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='110' cy='12.7' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='110' cy='12.7' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='110' cy='12.7' r='.8' fill='%23fff8e1'/%3E%3Ccircle cx='110' cy='34.7' r='4.2' fill='%23ffc94a' fill-opacity='.28'/%3E%3Ccircle cx='110' cy='34.7' r='1.9' fill='%23ffd970'/%3E%3Ccircle cx='110' cy='34.7' r='.8' fill='%23fff8e1'/%3E%3C/svg%3E");
   /* laço de presente vermelho (40x28) */
   --natal-laco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cpath d='M20 14 14 27l4-1.5L20 27zM20 14l6 13-4-1.5L20 27z' fill='%239e0b22'/%3E%3Cpath d='M20 14C12 2 2 4 4 12s10 5 16 2zM20 14c8-12 18-10 16-2s-10 5-16 2z' fill='%23c8102e'/%3E%3Cpath d='M20 14C14 7 8 7 7 10M20 14c6-7 12-7 13-4' fill='none' stroke='%23fff' stroke-opacity='.35' stroke-width='1'/%3E%3Ccircle cx='20' cy='14' r='3.6' fill='%239e0b22'/%3E%3C/svg%3E");
 }
@@ -624,6 +628,22 @@ body.tem-selecao .rodape__base { padding-bottom: 90px; }
 @keyframes brilho-desce { from { transform: translateY(0); } to { transform: translateY(260px); } } /* período = tile de 260 */
 @keyframes brilho-pisca { from { opacity: .12; } to { opacity: .45; } }
 
+/* Cascata de luzes pendurada no alto do hero (<div class="natal-cascata"> no HTML).
+   O fio fica fixo no elemento; cada grupo de lâmpadas (::before e ::after) pisca
+   com opacity, em tempos opostos: metade acende enquanto a outra apaga. */
+.natal-cascata { display: none; }
+.natal .natal-cascata {
+  display: block; position: absolute; left: 0; right: 0; top: 0; height: 66px; pointer-events: none;
+  background: var(--cascata-fio) repeat-x 0 0 / 120px 66px;
+}
+.natal .natal-cascata::before, .natal .natal-cascata::after {
+  content: ""; position: absolute; inset: 0; will-change: opacity;
+  background: var(--cascata-luz-a) repeat-x 0 0 / 120px 66px;
+  animation: cascata-pisca 1.8s ease-in-out infinite alternate;
+}
+.natal .natal-cascata::after { background-image: var(--cascata-luz-b); animation-delay: -1.8s; }
+@keyframes cascata-pisca { from { opacity: .25; } to { opacity: 1; } }
+
 /* Gorro no último "a" de "Baroma", no logo do topo */
 .topo__logo { position: relative; }
 /* Em % do logo, para acompanhar o tamanho dele (132px no celular, 150px no desktop).
@@ -671,5 +691,6 @@ body.tem-selecao .rodape__base { padding-bottom: 90px; }
 .floco--vermelho { color: var(--natal-vermelho); }
 
 @media (prefers-reduced-motion: reduce) {
-  .natal .secao-cat h2::after, .natal #titulo-catalogo::after, .natal .hero::before, .natal .hero::after { animation: none; }
+  .natal .secao-cat h2::after, .natal #titulo-catalogo::after, .natal .hero::before, .natal .hero::after,
+  .natal .natal-cascata::before, .natal .natal-cascata::after { animation: none; }
 }
