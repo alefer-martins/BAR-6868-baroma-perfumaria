@@ -294,6 +294,7 @@ Montado por `cardHTML(p, false)`, a mesma função do carrossel, mas com os bot�
   - Para **inspirados com número**, o card mostra o bloco tipográfico "Nº 317" (`.card__numero`) em vez da foto, porque na loja todos usam a mesma imagem.
   - Para **produtos sem foto na loja**, mostra um bloco tipográfico com marca e nome (`.card__numero--nome`). Hoje isso acontece com toda a Victoria's Secret e a Aura Beauty e com 7 importados. Quando a foto for cadastrada na loja e o script rodar, a foto aparece sozinha.
   - Para voltar a mostrar a foto em vez desses blocos, remova os dois `if (noCard ...)` de `fotoHTML()`.
+  - **Fotos responsivas (`srcset`):** a loja serve cada foto em 300x300 (~10 KB) e em 600x600 (~34 KB). O script grava a de 600, e `fontesFoto()` monta o `srcset` com as duas. O navegador baixa a menor que fica nítida na tela: no celular, quase sempre a de 300, cerca de 3x mais leve. O `sizes` vem de `TAM_CARD` (cards, ligado às colunas da `.grade` e do carrossel) e de `TAM_POPUP` (foto do popup). **Se mudar o número de colunas no CSS, ajuste `TAM_CARD`.** A miniatura da gaveta usa sempre a de 300.
   - A foto usa `mix-blend-mode: multiply` sobre `--foto-fundo`, para que fotos com fundo branco se misturem ao quadro.
 - **Selos** (`.selo`): "Esgotado" e "Oferta" (este último quando a loja tem preço riscado).
 - **Rótulo** (`.card__linha`): "Inspiração nº X", a marca ou a linha, definido pela função `rotulo()`.

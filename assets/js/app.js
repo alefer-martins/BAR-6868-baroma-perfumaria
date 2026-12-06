@@ -115,9 +115,22 @@
         esc(p.nome) + '</b></span>';
     }
     var img = p.img
-      ? '<img src="' + esc(p.img) + '" alt="' + esc(p.nome) + '" loading="lazy" decoding="async">'
+      ? '<img ' + fontesFoto(p.img, noCard ? TAM_CARD : TAM_POPUP) + ' alt="' + esc(p.nome) + '" loading="lazy" decoding="async">'
       : '<span class="card__sem-foto"><img src="branding/favicon.png" alt=""></span>';
     return selo + img;
+  }
+
+  /* Fotos responsivas: a loja (Loja Integrada) serve a mesma foto em 300x300 (~10 KB)
+     e 600x600 (~34 KB). Com srcset + sizes, o navegador baixa a menor que fica nítida
+     na tela: no celular, quase sempre a de 300. O script grava as URLs em 600x600.
+     TAM_CARD segue as colunas de .grade e .carrossel__trilho (2 / 3 / 4 por linha);
+     TAM_POPUP segue a foto do popup (tela cheia no celular, metade de 920px no desktop). */
+  var TAM_CARD = '(min-width: 1000px) 290px, (min-width: 600px) 33vw, 50vw';
+  var TAM_POPUP = '(min-width: 760px) 460px, calc(100vw - 32px)';
+  function foto300(url) { return url.replace('/600x600/', '/300x300/'); }
+  function fontesFoto(url, sizes) {
+    if (url.indexOf('/600x600/') === -1) return 'src="' + esc(url) + '"';
+    return 'src="' + esc(url) + '" srcset="' + esc(foto300(url)) + ' 300w, ' + esc(url) + ' 600w" sizes="' + sizes + '"';
   }
 
   /* Card do produto. `compacto` (carrossel da home) esconde os botões:
@@ -521,7 +534,7 @@
     el.gavetaLista.innerHTML = itens.map(function (it) {
       var p = it.p, o = it.o;
       var mini = p.img && !p.codigo
-        ? '<img src="' + esc(p.img) + '" alt="" loading="lazy">'
+        ? '<img src="' + esc(foto300(p.img)) + '" alt="" loading="lazy">' // miniatura: a de 300 sobra
         : '<span class="gaveta__mini-txt">' + (p.codigo ? 'Nº ' + esc(p.codigo) : esc((p.nome || '?').charAt(0))) + '</span>';
       var seletor = (p.variacoes || []).length > 1
         ? '<label class="gaveta__tam"><span class="sr-only">Tamanho</span><select data-trocar="' + it.i + '">' +
