@@ -183,7 +183,6 @@ O favicon fica no centro, com um anel fino girando em volta, o favicon "respiran
 **Decoração de Natal no catálogo (mesma temporada, mesma classe `.natal`):**
 Tudo fica no bloco `/* NATAL */` no fim do `style.css`, e some sozinho fora da temporada. Acento: vermelho do gorro e dourado (`--natal-vermelho`, `--natal-dourado`), sobre o preto e branco da marca.
 - **Gorro no logo do topo**, sobre o último "a" de "Baroma" (`.topo__gorro`). A posição é em % do logo, então acompanha o tamanho dele no celular e no desktop.
-- **Festão** (`--natal-festao`) pendurado sob o topo, só ali (já esteve entre as seções e no rodapé, e foi tirado a pedido do cliente).
 - **Faixa de presente** no alto da home (`.natal-faixa`), com botão para pedir ajuda no WhatsApp.
 - **Bolinha balançando** ao lado do título de cada seção e da página de categoria (alterna vermelho e dourado).
 - **Cards como presentes:** laço (`--natal-laco`) no canto da foto. Nos inspirados (bloco preto), também uma fita cruzando. Quando o produto está na seleção, o laço sai para dar lugar ao selo "Na seleção".

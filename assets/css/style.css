@@ -571,16 +571,8 @@ body.tem-selecao .rodape__base { padding-bottom: 90px; }
    ===================================================================== */
 :root {
   --natal-vermelho: #c8102e; --natal-vermelho-escuro: #9e0b22; --natal-dourado: #c9a227;
-  /* festão: fio dourado com bolinhas, repetido na horizontal (80x16) */
-  --natal-festao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 16'%3E%3Cpath d='M0 1Q20 11 40 1T80 1' fill='none' stroke='%23c9a227' stroke-width='1.2'/%3E%3Ccircle cx='20' cy='9.5' r='3.2' fill='%23c8102e'/%3E%3Ccircle cx='19' cy='8.6' r='.9' fill='%23fff' fill-opacity='.7'/%3E%3Ccircle cx='60' cy='9' r='2.6' fill='%23c9a227'/%3E%3C/svg%3E");
   /* laço de presente vermelho (40x28) */
   --natal-laco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 28'%3E%3Cpath d='M20 14 14 27l4-1.5L20 27zM20 14l6 13-4-1.5L20 27z' fill='%239e0b22'/%3E%3Cpath d='M20 14C12 2 2 4 4 12s10 5 16 2zM20 14c8-12 18-10 16-2s-10 5-16 2z' fill='%23c8102e'/%3E%3Cpath d='M20 14C14 7 8 7 7 10M20 14c6-7 12-7 13-4' fill='none' stroke='%23fff' stroke-opacity='.35' stroke-width='1'/%3E%3Ccircle cx='20' cy='14' r='3.6' fill='%239e0b22'/%3E%3C/svg%3E");
-}
-
-/* Festão pendurado na borda de baixo do topo */
-.natal .topo::after {
-  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; pointer-events: none;
-  background: var(--natal-festao) repeat-x 0 0 / 80px 16px;
 }
 
 /* Rodapé: linha de boas festas */
@@ -612,15 +604,14 @@ body.tem-selecao .rodape__base { padding-bottom: 90px; }
 .natal .hero__grade { position: relative; z-index: 1; }
 .natal .hero::before {
   content: ""; position: absolute; left: 0; right: 0; top: -240px; bottom: 0;
-  pointer-events: none; opacity: .9; will-change: transform;
+  pointer-events: none; opacity: .45; will-change: transform;
   background-image:
-    radial-gradient(circle, var(--natal-dourado) 0 2.6px, transparent 3.4px),
-    radial-gradient(circle, var(--natal-dourado) 0 1.9px, transparent 2.6px),
-    radial-gradient(circle, var(--natal-dourado) 0 1.3px, transparent 1.9px),
+    radial-gradient(circle, var(--natal-dourado) 0 2px, transparent 2.7px),
+    radial-gradient(circle, var(--natal-dourado) 0 1.4px, transparent 2px),
     radial-gradient(circle, var(--natal-dourado) 0 1px, transparent 1.5px);
-  /* os 4 tamanhos dividem 240 (o período): 240, 120, 80, 60 */
-  background-size: 240px 240px, 120px 120px, 80px 80px, 60px 60px;
-  background-position: 20px 0, 90px 40px, 50px 70px, 10px 25px;
+  /* os tamanhos dividem 240 (o período): 240, 120, 80 */
+  background-size: 240px 240px, 120px 120px, 80px 80px;
+  background-position: 20px 0, 90px 40px, 50px 70px;
   animation: neve-hero 13s linear infinite;
 }
 @keyframes neve-hero { from { transform: translateY(0); } to { transform: translateY(240px); } }
@@ -631,7 +622,7 @@ body.tem-selecao .rodape__base { padding-bottom: 90px; }
   animation: brilho-desce 30s linear infinite, brilho-pisca 2.6s ease-in-out infinite alternate;
 }
 @keyframes brilho-desce { from { transform: translateY(0); } to { transform: translateY(260px); } } /* período = tile de 260 */
-@keyframes brilho-pisca { from { opacity: .35; } to { opacity: 1; } }
+@keyframes brilho-pisca { from { opacity: .12; } to { opacity: .45; } }
 
 /* Gorro no último "a" de "Baroma", no logo do topo */
 .topo__logo { position: relative; }
@@ -646,12 +637,11 @@ body.tem-selecao .rodape__base { padding-bottom: 90px; }
 .natal .topo__gorro { display: block; }
 
 /* Faixa de presente no alto da home */
-/* os primeiros 18px ficam na cor do fundo: é onde o festão pendura, sem sumir no vermelho */
-.natal-faixa { display: none; background: linear-gradient(var(--fundo) 0 18px, var(--natal-vermelho-escuro) 18px); color: #fff; }
+.natal-faixa { display: none; background: var(--natal-vermelho-escuro); color: #fff; }
 .natal .natal-faixa { display: block; }
 .natal-faixa__linha {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px;
-  padding-top: 30px; padding-bottom: 12px; text-align: center; /* 18px do festão + 12px de respiro */
+  padding-top: 12px; padding-bottom: 12px; text-align: center;
 }
 .natal-faixa p { margin: 0; font-size: 14px; font-weight: 300; }
 .natal-faixa p strong { font-weight: 900; }
